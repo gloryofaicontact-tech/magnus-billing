@@ -121,6 +121,17 @@ sencha app build development
 sencha app build production
 ```
 
+For local dashboard development on Windows, start Docker Desktop and run
+`docker compose -p magnus-local -f .docker-dev/compose.yml up -d --build`
+from this repository. In a second terminal, run
+`sencha app watch --web-server false` with Sencha Cmd 6.2.2.36.
+Open `http://localhost:8080/` after Sencha reports that it is waiting for
+changes. Save changes in this checkout and refresh the browser.
+
+The local stack initializes a separate MariaDB volume from
+`script/database.sql` and serves the checkout through Apache and PHP.
+Use a full Linux installation to test SIP, calls, and scheduled billing.
+
 PHP unit tests use PHPUnit. When PHPUnit is available, run an individual suite
 from the repository root, for example:
 

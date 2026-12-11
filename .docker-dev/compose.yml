@@ -1,0 +1,35 @@
+services:
+  db:
+    image: mariadb:10.11
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+      MARIADB_DATABASE: mbilling
+      MARIADB_USER: mbilling
+      MARIADB_PASSWORD: mbilling-local
+    volumes:
+      - db_data:/var/lib/mysql
+      - ../script/database.sql:/docker-entrypoint-initdb.d/01-mbilling.sql:ro
+      - ./local-defaults.sql:/docker-entrypoint-initdb.d/02-local-defaults.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  web:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ..:/var/www/html
+      - ./res_config_mysql.conf:/etc/asterisk/res_config_mysql.conf:ro
+      - ./php.ini:/usr/local/etc/php/conf.d/mbilling-local.ini:ro
+      - runtime:/var/www/html/protected/runtime
+      - assets:/var/www/html/assets
+
+volumes:
+  db_data:
+  runtime:
+  assets:

@@ -132,6 +132,9 @@ Ext.define('MBilling.view.main.Main', {
             xtype: 'tabpanel',
             region: 'center',
             reference: 'tabPanelCenter',
+            tabBar: {
+                hidden: true
+            },
             listeners: {
                 tabchange: 'changeActivatedTab'
             },
