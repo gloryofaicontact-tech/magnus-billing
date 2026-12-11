@@ -3,7 +3,7 @@ Ext.define('MBilling.view.main.MainController', {
     alias: 'controller.main',
     requires: ['Ext.Img',
         // this is the classic MAINcontroller 
-        'Ext.layout.container.Accordion', 'Ext.tab.Panel', 'Ext.dashboard.Dashboard', 'MBilling.view.main.LoginController', 'MBilling.view.main.ImportWallpaper'
+        'Ext.tree.Panel', 'Ext.tab.Panel', 'Ext.dashboard.Dashboard', 'MBilling.view.main.LoginController', 'MBilling.view.main.ImportWallpaper'
     ],
     msgLogout: t('Do you really want to leave the system?'),
     textLogout: t('Exit'),
@@ -24,66 +24,84 @@ Ext.define('MBilling.view.main.MainController', {
     },
     loadMenuStandard: function(menu) {
         var me = this,
-            modules = [],
-            menuText,
-            text,
             isMobileMenu = window.isMobileLayout || window.isTablet || window.isTablets,
-            getMenuTreeConfig = function(config) {
-                return Ext.apply({
-                    cls: isMobileMenu ? 'mb-mobile-main-menu-item' : '',
-                    bodyCls: isMobileMenu ? 'mb-mobile-main-menu-item-body' : '',
-                    autoScroll: true,
-                    scrollable: true,
-                    viewConfig: {
-                        cls: isMobileMenu ? 'mb-mobile-main-menu-view' : ''
-                    },
-                    listeners: {
-                        itemclick: 'createTabStandard',
-                        afterrender: 'enableMobileMenuTouchScroll',
-                        expand: 'enableMobileMenuTouchScroll'
-                    }
-                }, config);
-            };
-        menu.setLoading();
-        Ext.each(App.user.menu, function(menuItem) {
-            if (!Ext.isEmpty(menuItem.rows)) {
-                Ext.each(menuItem.rows, function(item) {
-                    text = (item.text.indexOf('t(') !== -1) ? eval(item.text) : item.text;
-                    modules.push({
-                        text: text,
-                        iconCls: isMobileMenu ? '' : item.iconCls,
-                        module: item.module,
-                        leaf: item.leaf,
-                        id: 'children-' + item.module,
-                        children: me.formatSubModuleStandard(item.rows, isMobileMenu),
-                        action: item.action
-                    });
-                }, me);
-            }
-            menuText = (menuItem.text.indexOf('t(') !== -1) ? eval(menuItem.text) : menuItem.text;
-            if (window.isTablets) {
-                menu.add(getMenuTreeConfig({
-                    rootVisible: true,
-                    root: {
-                        text: menuText,
-                        children: modules
-                    }
-                }));
+            categories = Ext.Array.map(App.user.menu || [], function(item, index) {
+                return {
+                    text: item.text.indexOf('t(') !== -1 ? eval(item.text) : item.text,
+                    iconCls: isMobileMenu ? '' : item.iconCls,
+                    expanded: index === 0,
+                    children: me.formatSubModuleStandard(item.rows, isMobileMenu)
+                };
+            });
+
+        menu.setRoot({
+            expanded: true,
+            children: [{
+                id: 'voxinnova-home',
+                text: t('Home'),
+                iconCls: 'x-fa fa-home',
+                leaf: true,
+                cls: 'x-grid-item-selected-activated'
+            }].concat(categories)
+        });
+        me.activeNavigationRecord = menu.getRootNode().firstChild;
+    },
+    onNavigationClick: function(view, record, item, index, event) {
+        if (record.isLeaf()) {
+            this.createTabStandard(view, record);
+        } else if (!event.nodeToggled && !event.getTarget(view.expanderSelector, item)) {
+            view.toggle(record);
+        }
+    },
+    onNavigationKeyDown: function(view, record, item, index, event) {
+        if (event.getKey() === event.ESC && this.compactLayout) {
+            event.stopEvent();
+            this.hideMobileMenu();
+            this.lookupReference('navigationToggle').focus();
+        } else if (event.getKey() === event.ENTER) {
+            if (record.isLeaf()) {
+                event.stopEvent();
+                this.createTabStandard(view, record);
             } else {
-                var menuConfig = getMenuTreeConfig({
-                    title: menuText,
-                    root: {
-                        children: modules
-                    }
-                });
-                if (!isMobileMenu) {
-                    menuConfig.iconCls = menuItem.iconCls;
-                }
-                menu.add(menuConfig);
+                event.stopEvent();
+                view.toggle(record);
             }
-            modules = [];
-        }, me);
-        menu.setLoading(false);
+        }
+    },
+    syncWorkspaceLayout: function(view, width) {
+        var me = this,
+            menu = me.lookupReference('tabPanelMenu'),
+            compact = width < view.compactWidth,
+            changed = compact !== me.compactLayout,
+            toggle;
+
+        if (!menu || width <= 0 || width === me.workspaceWidth) {
+            return;
+        }
+        me.workspaceWidth = width;
+        me.compactLayout = compact;
+        Ext.suspendLayouts();
+        try {
+            menu.setWidth(compact ? Math.min(300, Math.floor(width * 0.84)) : 248);
+            if (changed) {
+                toggle = me.lookupReference('navigationToggle');
+                toggle.setVisible(compact);
+                toggle.toggle(false, true);
+                menu.setVisible(!compact);
+                me.lookupReference('workspaceLogo').setWidth(compact ? 104 : 152);
+                me.lookupReference('activeSectionTitle').setVisible(!compact);
+                me.lookupReference('tabPanelCenter').setMargin(compact ? 0 : 12);
+            }
+        } finally {
+            Ext.resumeLayouts(true);
+        }
+    },
+    toggleNavigationMenu: function() {
+        if (this.lookupReference('tabPanelMenu').isVisible()) {
+            this.hideMobileMenu();
+        } else {
+            this.showMobileMenu();
+        }
     },
     enableMobileMenuTouchScroll: function(menu) {
         var me = this,
@@ -181,16 +199,14 @@ Ext.define('MBilling.view.main.MainController', {
         });
     },
     formatSubModuleStandard: function(menu, isMobileMenu) {
-        var me = this,
-            text;
-        menu = menu || [];
-        Ext.each(menu, function(item) {
-            text = (item.text.indexOf('t(') !== -1) ? eval(item.text) : item.text;
-            item.text = text;
-            item.iconCls = isMobileMenu ? '' : item.iconCls;
-            item.children = me.formatSubModuleStandard(item.rows, isMobileMenu);
-        }, me);
-        return menu;
+        var me = this;
+        return Ext.Array.map(menu || [], function(item) {
+            return Ext.apply({}, {
+                text: item.text.indexOf('t(') !== -1 ? eval(item.text) : item.text,
+                iconCls: isMobileMenu ? '' : item.iconCls,
+                children: me.formatSubModuleStandard(item.rows, isMobileMenu)
+            }, item);
+        });
     },
     createTabStandard: function(view, record) {
         var me = this,
@@ -201,12 +217,17 @@ Ext.define('MBilling.view.main.MainController', {
             txt = record.get('text'),
             iconCls = window.isMobileLayout || window.isTablet || window.isTablets ? '' : record.get('iconCls') || 'file3',
             tabPanelCenter = me.lookupReference('tabPanelCenter');
+        if (record.getId() === 'voxinnova-home') {
+            tabPanelCenter.setActiveTab(tabPanelCenter.getComponent('voxinnovaHome'));
+            me.hideMobileMenu();
+            return;
+        }
         if (record.get('leaf')) {
+            module = record.get('module');
             tabOpen = tabPanelCenter.items.findBy(function(tab) {
-                return tab.title === txt;
+                return tab.module === module;
             });
             if (!tabOpen) {
-                module = record.get('module');
                 action = record.get('action');
                 hasAction = Ext.isDefined(action);
                 tabPanelCenter.add({
@@ -224,31 +245,19 @@ Ext.define('MBilling.view.main.MainController', {
                 tabPanelCenter.setActiveTab(tabOpen);
             }
         }
-        if (window.isTablet) {
-            tabPanelCenter.getTabBar().setVisible(false);
-            me.hideMobileMenu();
-        }
+        me.hideMobileMenu();
     },
     hideMobileMenu: function() {
-        var me = this,
-            menu = me.lookupReference('tabPanelMenu');
-        if (!window.isMobileLayout && !window.isTablet && !window.isTablets) {
-            return;
+        if (this.compactLayout) {
+            this.lookupReference('tabPanelMenu').hide();
+            this.lookupReference('navigationToggle').toggle(false, true);
         }
-        menu && menu.hide();
-        me.getView().updateLayout();
     },
     showMobileMenu: function() {
-        var me = this,
-            menu = me.lookupReference('tabPanelMenu');
-        if (!window.isMobileLayout && !window.isTablet && !window.isTablets) {
-            return;
+        if (this.compactLayout) {
+            this.lookupReference('tabPanelMenu').show();
+            this.lookupReference('navigationToggle').toggle(true, true);
         }
-        if (menu) {
-            menu.show();
-            menu.expand && menu.expand(false);
-        }
-        me.getView().updateLayout();
     },
     importLogo: function(menuItem) {
         var me = this;
@@ -508,23 +517,38 @@ Ext.define('MBilling.view.main.MainController', {
         panelManual.getLoader().load();
     },
     changeActivatedTab: function(tabPanel, newCard) {
-        var me = this;
-        //get the menu tab panel
-        tabPanelMenu = me.lookupReference('tabPanelMenu');
-        //loop per menus
-        for (var i = 0, l = tabPanelMenu.items.items.length; i < l; i++) {
-            //get sub menus
-            submenu = tabPanelMenu.items.items[i].getRootNode();
-            //loop per submenus
-            for (var s = 0, t = submenu.childNodes.length; s < t; s++) {
-                //if sub-menu module name is equal activated tab module name, expand that.
-                if (submenu.childNodes[s].data.module == tabPanel.activeTab.module) {
-                    tabPanelMenu.items.items[i].expand();
-                    submenu.childNodes[s].addCls('x-grid-item-selected-activated');
-                } else {
-                    submenu.childNodes[s].removeCls('x-grid-item-selected-activated');
+        if (!newCard) {
+            return;
+        }
+
+        var me = this,
+            sectionTitle = me.lookupReference('activeSectionTitle'),
+            menu = me.lookupReference('tabPanelMenu'),
+            module = newCard.module,
+            record;
+
+        if (sectionTitle) {
+            sectionTitle.update(Ext.String.htmlEncode(newCard.title || t('Home')));
+        }
+        if (!menu || !menu.getRootNode()) {
+            return;
+        }
+
+        record = menu.getRootNode().findChildBy(function(item) {
+            return item.isLeaf() && (module ? item.get('module') === module : item.getId() === 'voxinnova-home');
+        }, null, true);
+
+        if (me.activeNavigationRecord) {
+            me.activeNavigationRecord.removeCls('x-grid-item-selected-activated');
+        }
+        me.activeNavigationRecord = record;
+        if (record) {
+            record.addCls('x-grid-item-selected-activated');
+            record.parentNode.bubble(function(parent) {
+                if (!parent.isExpanded()) {
+                    parent.expand();
                 }
-            }
+            });
         }
     },
     // active_class: 'active',

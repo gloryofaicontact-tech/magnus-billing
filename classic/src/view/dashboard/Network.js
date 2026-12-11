@@ -21,7 +21,7 @@
 Ext.define('MBilling.view.dashboard.Network', {
     extend: 'Ext.panel.Panel',
     xtype: 'network',
-    requires: ['Ext.chart.CartesianChart', 'Ext.chart.axis.Category', 'Ext.chart.axis.Numeric', 'Ext.chart.series.Line', 'Ext.chart.interactions.PanZoom', 'Ext.ProgressBar'],
+    requires: ['MBilling.view.dashboard.TrendChart', 'Ext.ProgressBar'],
     cls: 'dashboard-main-chart shadow',
     reference: 'networkpanel',
     layout: {
@@ -36,7 +36,20 @@ Ext.define('MBilling.view.dashboard.Network', {
             layout: 'fit',
             height: 150,
             items: [{
-                xtype: 'networkchart'
+                xtype: 'dashboardtrendchart',
+                reference: 'networkTrend',
+                chartLabel: t('Network usage'),
+                unit: 'kb/s',
+                series: [{
+                    field: 'networkin',
+                    label: t('Inbound'),
+                    color: '#f87925',
+                    fill: 'rgba(248, 121, 37, 0.16)'
+                }, {
+                    field: 'networkout',
+                    label: t('Outbound'),
+                    color: '#24658c'
+                }]
             }]
         }, {
             cls: 'graph-analysis-left',

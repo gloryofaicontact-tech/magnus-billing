@@ -31,7 +31,7 @@ Ext.define('MBilling.view.main.Login', {
         if (window.nameCustom) {
             var productName = window.nameCustom;
         } else {
-            var productName = window.agentTitle || 'MagnusBilling';
+            var productName = window.agentTitle || 'Voxinnova';
         }
         if ((isMac || isWindows) && customName) {
             productName = customName;
@@ -39,7 +39,7 @@ Ext.define('MBilling.view.main.Login', {
         if (window.productCustom) {
             var windowsProductName = window.productCustom;
         } else {
-            var windowsProductName = window.agentTitle || t('MagnusBilling System');
+            var windowsProductName = window.agentTitle || 'Voxinnova';
         }
         if ((isMac || isWindows) && customName) {
             windowsProductName = customName;
@@ -48,7 +48,7 @@ Ext.define('MBilling.view.main.Login', {
         if (window.logoCustom) {
             var loginLogo = window.logoCustom;
         } else {
-            var loginLogo = window.agentTitle ? 'resources/images/logo_custom_' + window.agentId + '.png' : 'resources/images/loading.gif';
+            var loginLogo = window.agentTitle ? 'resources/images/logo_custom_' + window.agentId + '.png' : 'resources/images/voxinnova-logo.png';
         }
         if ((isMac || isWindows) && customLogo) {
             loginLogo = customLogo;
@@ -64,18 +64,22 @@ Ext.define('MBilling.view.main.Login', {
             loginItems.push({
                 xtype: 'component',
                 cls: 'mb-mac-login-brand',
-                html: '<div class="mb-mac-login-app-icon">' + (customLogo ?
-                    '<img class="mb-mac-login-logo" src="' + Ext.String.htmlEncode(customLogo) + '" alt="" />' :
-                    '<span class="x-fa fa-cloud"></span>') + '</div>' +
+                html: '<div class="mb-mac-login-app-icon">' +
+                    '<img class="mb-mac-login-logo" src="' + Ext.String.htmlEncode(loginLogo) + '" alt="" /></div>' +
                     '<div class="mb-mac-login-product">' + Ext.String.htmlEncode(productName) + '</div>'
             });
         } else if (isWindows) {
             loginItems.push({
                 xtype: 'component',
                 cls: 'mb-windows-login-brand',
-                html: '<img class="mb-windows-login-logo" src="' + Ext.String.htmlEncode(loginLogo) + '" alt="" width="32" height="32" ' +
-                    'style="display:block;width:32px!important;height:32px!important;max-width:32px!important;max-height:32px!important;object-fit:contain;" />' +
+                html: '<img class="mb-windows-login-logo" src="' + Ext.String.htmlEncode(loginLogo) + '" alt="" />' +
                     '<div class="mb-windows-login-product">' + Ext.String.htmlEncode(windowsProductName) + '</div>'
+            });
+        } else {
+            loginItems.push({
+                xtype: 'component',
+                cls: 'voxinnova-login-brand',
+                html: '<img src="' + Ext.String.htmlEncode(loginLogo) + '" alt="' + Ext.String.htmlEncode(productName) + '" />'
             });
         }
         loginItems.push({

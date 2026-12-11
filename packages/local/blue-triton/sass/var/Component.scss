@@ -1,7 +1,7 @@
-$base-color: dynamic(#0f86ca);
-$base-color-sub-menu: dynamic(#2f9ede);
-$base-color-menu-over: dynamic(#2f9ede);
-$base-color-dashboar-text: dynamic($base-color-sub-menu);
+$base-color: dynamic(#22394b);
+$base-color-sub-menu: dynamic(#24658c);
+$base-color-menu-over: dynamic(#24658c);
+$base-color-dashboar-text: dynamic($base-color);
 
 .graph-analysis-left .x-progress-bar {
     background-color: $progress-bar-background-color;

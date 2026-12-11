@@ -411,7 +411,7 @@ class AuthenticationController extends Controller
                 if (file_exists('resources/images/logo_custom.png')) {
                     $logo = 'resources/images/logo_custom.png';
                 } else {
-                    $logo = 'resources/images/logo.png';
+                    $logo = 'resources/images/voxinnova-logo.png';
                 }
             }
         } else if (Yii::app()->session['isAgent']) {
@@ -422,11 +422,11 @@ class AuthenticationController extends Controller
                 if (file_exists('resources/images/logo_custom.png')) {
                     $logo = 'resources/images/logo_custom.png';
                 } else {
-                    $logo = 'resources/images/logo.png';
+                    $logo = 'resources/images/voxinnova-logo.png';
                 }
             }
         } else {
-            $logo = file_exists('resources/images/logo_custom.png') ? 'resources/images/logo_custom.png' : 'resources/images/logo.png';
+            $logo = file_exists('resources/images/logo_custom.png') ? 'resources/images/logo_custom.png' : 'resources/images/voxinnova-logo.png';
         }
 
         echo json_encode([

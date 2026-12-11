@@ -4,10 +4,10 @@
 <head>
     <meta content="IE=edge" http-equiv="X-UA-Compatible" />
     <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport" />
-    <link href="resources/images/logo.ico" id="favicon" rel="shortcut icon" type="image/x-icon" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <link href="resources/images/voxinnova-favicon.png" id="favicon" rel="icon" type="image/png" sizes="48x48" />
     <title>
-        MagnusBilling
+        Voxinnova
     </title>
     <script src="index.php">
     </script>
@@ -15,7 +15,6 @@
     </script>
     <script src="icons.js">
     </script>
-
     <link href="resources/init.css" rel="stylesheet" />
     <script>
 
@@ -31,32 +30,26 @@
 </head>
 
 <body>
-<div id="loading-mask">
-</div>
-<div id="loading">
-    <div class="loading-indicator">
-        <div style="text-align:center">
-            <img id="loadinggif" src="resources/images/loading.gif" style="vertical-align:top;" width="90px" />
-            <br />
-            <span id="name-system">
-            </span>
-            <br />
-            <span id="text-msg">
-            </span>
-            <br />
-            <span id="loading-msg">
-            </span>
-        </div>
-    </div>
+<div id="loading-mask" class="voxinnova-loading-backdrop"></div>
+<div id="loading" class="voxinnova-loader" role="status">
+    <img id="loading-logo" src="resources/images/voxinnova-logo.png" alt="Voxinnova" />
+    <span class="voxinnova-loader-track" aria-hidden="true"></span>
+    <span id="loading-msg">Starting…</span>
 </div>
 <script type="text/javascript">
 
     if (window.agentTitle) {
-        document.getElementById('loadinggif').src = 'resources/images/logo_custom_' + window.agentId + '.png';
+        var loadingLogo = document.getElementById('loading-logo');
+        var defaultLoadingLogo = loadingLogo.src;
+        loadingLogo.addEventListener('error', function () {
+            loadingLogo.src = defaultLoadingLogo;
+            loadingLogo.alt = 'Voxinnova';
+        }, { once: true });
+        loadingLogo.src = 'resources/images/logo_custom_' + encodeURIComponent(window.agentId) + '.png';
+        loadingLogo.alt = window.agentTitle;
     }
 
-
-    document.getElementById('loading-mask').style.backgroundColor = window.backgroundColor;
+    document.getElementById('loading-msg').textContent = t('Starting...');
     window.theme = window.theme || 'blue-dark';
     window.themeApp = window.theme;
     window.isThemeNeptune = window.theme.indexOf('neptune') !== -1;
@@ -64,17 +57,6 @@
     window.isThemeTriton = window.theme.indexOf('triton') !== -1;
     window.isThemeDark = window.theme.indexOf('dark') !== -1;
     window.layout = 1;
-</script>
-<script type="text/javascript">
-
-    if (window.agentTitle) {
-        document.getElementById('name-system').innerHTML = window.agentTitle;
-    } else {
-        document.getElementById('name-system').innerHTML = t('MagnusBilling System');
-    }
-
-    document.getElementById('text-msg').innerHTML = 'Voip System';
-    document.getElementById('loading-msg').innerHTML = t('Starting...');
 </script>
 <script type="text/javascript">
     var defaultLang = localStorage.getItem('lang') && localStorage.getItem('lang') != 'undefined'
@@ -101,6 +83,7 @@
         Ext.manifest = theme; // this name must match a build profile name
     };
 </script>
+<script src="chart.umd.min.js"></script>
 <script id="microloader" data-app="69eb1359-905e-4f4c-9e1e-2841e3ec1bda" src="bootstrap.js"></script>
     <script src="hide-magnusbilling-news.js"></script>
 </body>

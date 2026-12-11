@@ -6,23 +6,71 @@ Ext.define('MBilling.view.dashboard.DashboardController', {
     },
     onRenderModule: function() {
         var me = this;
-        if (App.user.isAdmin) {
-            storeStatusSystem = Ext.create('MBilling.store.StatusSystem');
-            storeStatusSystem.load({
-                scope: me,
-                callback: function(record) {
-                    me.onUpdateDashboardNetWork(record)
-                }
-            });
-            setInterval(function() {
-                storeStatusSystem.load({
-                    scope: me,
-                    callback: function(record) {
-                        me.onUpdateDashboardNetWork(record)
-                    }
-                });
-            }, 10000);
+        if (!App.user.isAdmin) {
+            return;
         }
+        me.statusStore = Ext.create('MBilling.store.StatusSystem');
+        me.callsStore = Ext.create('MBilling.store.CallOnlineChart');
+        me.loadServerStatus();
+        me.loadCalls();
+        me.statusRefresh = setInterval(function() { me.loadServerStatus(); }, 5000);
+        me.callsRefresh = setInterval(function() { me.loadCalls(); }, 30000);
+    },
+    loadServerStatus: function() {
+        var me = this,
+            store = me.statusStore;
+        if (store.isLoading()) {
+            return;
+        }
+        store.load({
+            callback: function(records, operation, success) {
+                if (store !== me.statusStore) {
+                    return;
+                }
+                me.lookupReference('networkTrend').setRecords(records, success);
+                if (success && records.length) {
+                    me.onUpdateDashboardNetWork(records);
+                }
+            }
+        });
+    },
+    onCallRangeChange: function(combo, hours) {
+        if (hours) {
+            this.callRange = hours;
+            if (this.callsStore) {
+                this.loadCalls();
+            }
+        }
+    },
+    loadCalls: function() {
+        var me = this,
+            store = me.callsStore,
+            hours = me.callRange || 1;
+        if (store.isLoading()) {
+            return;
+        }
+        store.getProxy().setExtraParam('filter', Ext.encode([{property: 'hours', value: hours}]));
+        store.load({
+            callback: function(records, operation, success) {
+                if (store !== me.callsStore) {
+                    return;
+                }
+                if (hours !== (me.callRange || 1)) {
+                    me.loadCalls();
+                    return;
+                }
+                me.lookupReference('callsTrend').setRecords(records, success);
+            }
+        });
+    },
+    destroy: function() {
+        var statusStore = this.statusStore,
+            callsStore = this.callsStore;
+        clearInterval(this.statusRefresh);
+        clearInterval(this.callsRefresh);
+        this.statusStore = this.callsStore = null;
+        Ext.destroy(statusStore, callsStore);
+        this.callParent(arguments);
     },
     toggleCallsChart: function(chart, tool) {
         var me = this,

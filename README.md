@@ -1,6 +1,7 @@
-# MagnusBilling 8
+# Voxinnova
 
-Open-source billing, routing, and management platform for VoIP providers,
+Voxinnova is a customized distribution of MagnusBilling 8, an open-source
+billing, routing, and management platform for VoIP providers,
 call shops, and telephony services.
 
 MagnusBilling 8 combines a web administration panel, a billing engine, and

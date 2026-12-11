@@ -12,7 +12,7 @@ Ext.define('Ext.ux.grid.Panel', {
         mode: 'MULTI'
     },
     border: false,
-    columnLines: true,
+    columnLines: false,
     allowCreate: true,
     allowUpdate: true,
     allowDelete: true,
@@ -83,12 +83,19 @@ Ext.define('Ext.ux.grid.Panel', {
     initComponent: function () {
         var me = this,
             isMobileLayout = window.isMobileLayout || window.isTablet || window.isTablets,
+            columns = me.columns || [],
             groupDelete = Ext.id(),
             groupUpdateLot = Ext.id();
         me.autoScroll = true;
         me.scrollable = true;
+        Ext.Array.each(columns.items || columns, function(column) {
+            if (column.dataIndex && !column.width && !column.minWidth) {
+                column.minWidth = 96;
+            }
+        });
         me.viewConfig = Ext.apply({}, me.viewConfig || {});
         me.viewConfig.preserveScrollOnRefresh = true;
+        me.cls = Ext.String.trim((me.cls || '') + ' voxinnova-grid');
         if (isMobileLayout) {
             me.cls = Ext.String.trim((me.cls || '') + ' mb-mobile-list-grid');
             me.bodyCls = Ext.String.trim((me.bodyCls || '') + ' mb-mobile-list-grid-body');
@@ -120,12 +127,13 @@ Ext.define('Ext.ux.grid.Panel', {
                 filterOnClick: me.filterFieldOnClick,
                 store: me.store,
                 comparison: me.comparisonfilter,
-                width: isMobileLayout ? 80 : 130
+                width: isMobileLayout ? 136 : 190
             });
         }
         if (me.allowCreate) {
             me.tbar.push({
                 text: me.textNew,
+                cls: 'voxinnova-create',
                 width: me.buttonNewWidth,
                 height: me.buttonNewHeight,
                 glyph: me.glyphNew,
@@ -177,7 +185,7 @@ Ext.define('Ext.ux.grid.Panel', {
                     iconCls: me.iconButtonUpdateLot,
                     text: me.textButtonUpdateLot,
                     enableToggle: true,
-                    width: isMobileLayout ? 85 : App.user.language == 'en' ? 140 : 170,
+                    width: isMobileLayout ? 85 : App.user.language == 'en' ? 155 : 170,
                     reference: 'updateLot',
                     listeners: {
                         toggle: 'onToggleUpdateLot'
@@ -250,26 +258,17 @@ Ext.define('Ext.ux.grid.Panel', {
                 handler: me.cleanFilters
             });
         }
-        if (isMobileLayout) {
-            me.tbar.push('->', {
-                xtype: 'button',
-                cls: 'mb-mobile-menu-button',
-                iconCls: 'x-fa fa-list',
-                tooltip: t('Menu'),
-                width: 44,
-                handler: function () {
-                    var main = Ext.ComponentQuery.query('main')[0],
-                        controller = main && main.getController && main.getController();
-                    controller && controller.showMobileMenu();
-                }
-            });
-        }
+        me.tbar = {
+            overflowHandler: 'menu',
+            items: me.tbar
+        };
         if (me.pagination) {
             me.dockedItems = [{
                 xtype: 'pagingtoolbar',
                 dock: me.dockPagination,
+                overflowHandler: 'menu',
                 store: me.store,
-                displayInfo: me.displayInfoPagination,
+                displayInfo: me.displayInfoPagination && !isMobileLayout,
                 items: me.paginationButton
             }, {
                 xtype: 'toolbar',
@@ -303,6 +302,7 @@ Ext.define('Ext.ux.grid.Panel', {
     enableMobileListTouchScroll: function () {
         var me = this,
             el,
+            startX = 0,
             startY = 0,
             startScrollTop = 0,
             activeScrollEl = null,
@@ -362,6 +362,7 @@ Ext.define('Ext.ux.grid.Panel', {
                 return;
             }
             activeScrollEl = scrollEl;
+            startX = touch.clientX;
             startY = touch.clientY;
             startScrollTop = scrollEl.scrollTop;
         }, {
@@ -378,7 +379,7 @@ Ext.define('Ext.ux.grid.Panel', {
                 return;
             }
             deltaY = startY - touch.clientY;
-            if (Math.abs(deltaY) < 3) {
+            if (Math.abs(deltaY) < 3 || Math.abs(touch.clientX - startX) > Math.abs(deltaY)) {
                 return;
             }
             maxScrollTop = scrollEl.scrollHeight - scrollEl.clientHeight;

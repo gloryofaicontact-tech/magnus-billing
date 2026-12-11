@@ -23,36 +23,63 @@ Ext.define('MBilling.view.main.Main', {
     alias: 'widget.main',
     layout: 'border',
     controller: 'main',
+    cls: 'voxinnova-shell',
+    compactWidth: 880,
+    listeners: {
+        boxready: 'syncWorkspaceLayout',
+        resize: 'syncWorkspaceLayout'
+    },
     initComponent: function() {
         var me = this,
-            isMobileLayout = window.isMobileLayout || window.isTablet || window.isTablets;
+            isMobileLayout = window.isMobileLayout || window.isTablet || window.isTablets,
+            viewportWidth = Ext.Element.getViewportWidth(),
+            compact = viewportWidth < me.compactWidth;
         me.items = [{
             region: 'north',
             border: false,
-            hidden: window.isTablet || window.isTablets,
             reference: 'header',
+            cls: 'voxinnova-header',
             dockedItems: [{
                 xtype: 'toolbar',
-                style: {
-                    'padding-left': '0px',
-                    'padding-top': '0px',
-                    'padding-bottom': '0px'
-                },
+                padding: compact ? '6 8' : '10 18',
+                reference: 'workspaceToolbar',
+                overflowHandler: 'menu',
                 items: [{
+                    xtype: 'button',
+                    reference: 'navigationToggle',
+                    cls: 'mb-mobile-menu-button',
+                    iconCls: 'x-fa fa-bars',
+                    tooltip: t('Menu'),
+                    ariaLabel: t('Menu'),
+                    enableToggle: true,
+                    width: 44,
+                    height: 44,
+                    hidden: !compact,
+                    handler: 'toggleNavigationMenu'
+                }, {
                     xtype: 'image',
+                    reference: 'workspaceLogo',
                     src: window.logo,
-                    height: 60,
-                    hidden: window.isTablet || window.isTablets
+                    width: compact ? 104 : 152,
+                    height: 40
+                }, {
+                    xtype: 'tbtext',
+                    reference: 'activeSectionTitle',
+                    cls: 'voxinnova-section-title',
+                    html: Ext.String.htmlEncode(t('Home')),
+                    hidden: compact
                 }, '->', {
                     xtype: 'credit',
                     width: '120px'
                 }, {
                     xtype: 'locale',
                     hidden: window.isTablets || window.isTable
-                }, '-', {
+                }, {
                     xtype: 'splitbutton',
-                    scale: window.isTablet || window.isTablets ? 'small' : 'medium',
-                    iconAlign: 'top',
+                    cls: 'voxinnova-account',
+                    scale: compact ? 'small' : 'medium',
+                    maxWidth: 144,
+                    iconAlign: 'left',
                     glyph: window.isTablet || window.isTablets ? '' : icons.user,
                     handler: function() {
                         this.showMenu()
@@ -91,40 +118,37 @@ Ext.define('MBilling.view.main.Main', {
                 }]
             }]
         }, {
+            xtype: 'treepanel',
             reference: 'tabPanelMenu',
             region: 'west',
-            width: window.isTablet ? '100%' : 230,
+            width: compact ? Math.min(300, Math.floor(viewportWidth * 0.84)) : 248,
             minWidth: 150,
-            cls: isMobileLayout ? 'mb-mobile-main-menu' : '',
+            hidden: compact,
+            cls: isMobileLayout ? 'voxinnova-sidebar mb-mobile-main-menu' : 'voxinnova-sidebar',
             bodyCls: isMobileLayout ? 'mb-mobile-main-menu-body' : '',
-            split: window.isTablet ? false : true,
-            collapsible: !window.isTablets || window.isThemeNeptune ? true : false,
-            titleCollapse: false,
-            collapsed: false,
-            layout: 'accordion',
-            defaultType: 'treepanel',
-            autoScroll: true,
             scrollable: true,
             title: t('Menu'),
-            header: !window.isTablet ? true : false,
-            defaults: {
-                animFloat: true,
-                border: window.isThemeNeptune ? false : true,
-                cls: isMobileLayout ? 'mb-mobile-main-menu-item' : '',
-                bodyCls: isMobileLayout ? 'mb-mobile-main-menu-item-body' : '',
-                autoScroll: true,
-                scrollable: true,
-                rootVisible: false,
-                viewConfig: {
-                    cls: isMobileLayout ? 'mb-mobile-main-menu-view' : ''
-                },
-                listeners: {
-                    itemclick: 'createTabStandard',
-                    afterrender: 'enableMobileMenuTouchScroll',
-                    expand: 'enableMobileMenuTouchScroll'
+            header: true,
+            rootVisible: false,
+            lines: false,
+            useArrows: true,
+            root: {
+                expanded: true,
+                children: []
+            },
+            viewConfig: {
+                cls: isMobileLayout ? 'mb-mobile-main-menu-view' : '',
+                toggleOnDblClick: false,
+                getRowClass: function(record) {
+                    if (record.getDepth() === 1) {
+                        return record.isLeaf() ? 'voxinnova-nav-home' : 'voxinnova-nav-category';
+                    }
+                    return 'voxinnova-nav-page';
                 }
             },
             listeners: {
+                itemclick: 'onNavigationClick',
+                itemkeydown: 'onNavigationKeyDown',
                 render: 'loadMenuStandard',
                 afterrender: 'enableMobileMenuTouchScroll'
             }
@@ -132,6 +156,8 @@ Ext.define('MBilling.view.main.Main', {
             xtype: 'tabpanel',
             region: 'center',
             reference: 'tabPanelCenter',
+            cls: 'voxinnova-workspace',
+            margin: compact ? 0 : 12,
             tabBar: {
                 hidden: true
             },
@@ -140,13 +166,10 @@ Ext.define('MBilling.view.main.Main', {
             },
             items: [{
                 xtype: 'dashboardmodule',
-                hidden: window.isTablet,
+                itemId: 'voxinnovaHome',
                 glyph: icons.home,
                 title: t('Home'),
-                stateful: false,
-                items: [{
-                    xtype: 'dashboardmodule'
-                }]
+                stateful: false
             }]
         }];
         me.callParent(arguments);

@@ -41,5 +41,6 @@
 
     <target name="-after-page">
         <copy file="${app.dir}/hide-magnusbilling-news.js" todir="${build.out.base.path}"/>
+        <copy file="${app.dir}/chart.umd.min.js" todir="${build.out.base.path}"/>
     </target>
 </project>

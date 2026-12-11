@@ -10,7 +10,8 @@ Ext.define('MBilling.view.dashboard.Module', {
     autoShow: true,
     xtype: 'container',
     bodyPadding: 5,
-    requires: ['Ext.ux.layout.ResponsiveColumn', 'MBilling.view.dashboard.Network', 'MBilling.view.dashboard.NetworkChart', 'MBilling.view.dashboard.DashboardController'],
+    scrollable: 'y',
+    requires: ['Ext.ux.layout.ResponsiveColumn', 'MBilling.view.dashboard.Network', 'MBilling.view.dashboard.TrendChart', 'MBilling.view.dashboard.DashboardController'],
     layout: 'responsivecolumn',
     controller: 'dashboard',
     listeners: {
@@ -19,9 +20,7 @@ Ext.define('MBilling.view.dashboard.Module', {
     },
     initComponent: function() {
         var me = this;
-        if (window.isTablet) {
-            me.items = [{}]
-        } else if (window.customDashboard && !App.user.isAdmin) {
+        if (window.customDashboard && !App.user.isAdmin) {
             me.items = [{
                 header: false,
                 bodyPadding: 0,
@@ -56,8 +55,7 @@ Ext.define('MBilling.view.dashboard.Module', {
                     facebookhtml = '<br><iframe src="' + App.user.social_media_network + '" scrolling="no" frameborder="0" style="border:none; overflow:hidden; width:100%; height:600px; margin-top:0px" allowTransparency="true"></iframe>';
                 }
             }
-            width = window.isTablet ? Ext.Element.getViewportWidth() - 240 : Ext.Element.getViewportWidth() - 220;
-            height = (Ext.Element.getViewportHeight() - 130) / 2;
+            var height = Math.max(260, (Ext.Element.getViewportHeight() - 130) / 2);
             if (App.user.isAdmin) {
                 me.items = [{
                     xtype: 'network',
@@ -101,12 +99,52 @@ Ext.define('MBilling.view.dashboard.Module', {
                     userCls: 'big-40 small-100',
                     hidden: App.user.hidden_prices == 1
                 }, {
-                    xtype: 'callonlinechartchart',
+                    xtype: 'dashboardtrendchart',
+                    reference: 'callsTrend',
+                    chartLabel: t('Simultaneous & CPS'),
                     title: t('Simultaneous & CPS'),
                     cls: 'dashboard-main-chart shadow',
                     height: height,
-                    showDownload: false,
-                    hiddenButtonsCharts: true,
+                    secondaryAxis: t('CPS'),
+                    series: [{
+                        field: 'total',
+                        label: t('Total'),
+                        color: '#f87925',
+                        fill: 'rgba(248, 121, 37, 0.14)'
+                    }, {
+                        field: 'answer',
+                        label: t('Answered'),
+                        color: '#24658c'
+                    }, {
+                        field: 'cps',
+                        label: t('CPS'),
+                        axis: 'rate',
+                        color: '#22394b'
+                    }],
+                    tbar: [{
+                        xtype: 'combobox',
+                        ariaLabel: t('Time range'),
+                        width: 126,
+                        editable: false,
+                        forceSelection: true,
+                        queryMode: 'local',
+                        displayField: 'label',
+                        valueField: 'hours',
+                        value: 1,
+                        store: {
+                            fields: ['hours', 'label'],
+                            data: [
+                                {hours: 1, label: '1 ' + t('hour')},
+                                {hours: 6, label: '6 ' + t('hours')},
+                                {hours: 12, label: '12 ' + t('hours')},
+                                {hours: 24, label: '1 ' + t('Day')},
+                                {hours: 48, label: '2 ' + t('days')},
+                                {hours: 72, label: '3 ' + t('days')},
+                                {hours: 168, label: '1 ' + t('week')}
+                            ]
+                        },
+                        listeners: {change: 'onCallRangeChange'}
+                    }],
                     userCls: 'big-100 small-100',
                     tools: [{
                         type: 'maximize',
