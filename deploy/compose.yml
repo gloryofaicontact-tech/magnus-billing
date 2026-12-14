@@ -33,6 +33,9 @@ services:
     restart: unless-stopped
     environment:
       VOXINNOVA_DB_PASSWORD: ${VOXINNOVA_DB_PASSWORD:?Set VOXINNOVA_DB_PASSWORD in .env}
+      VOXINNOVA_AMI_HOST: ${VOXINNOVA_AMI_HOST:-}
+      VOXINNOVA_AMI_USERNAME: ${VOXINNOVA_AMI_USERNAME:-}
+      VOXINNOVA_AMI_SECRET: ${VOXINNOVA_AMI_SECRET:-}
     ports:
       - "127.0.0.1:${VOXINNOVA_HTTP_PORT:-8080}:80"
     volumes:

@@ -46,4 +46,10 @@ Keep PowerShell open and visit `http://127.0.0.1:8081/`. The initial dashboard u
 
 The loopback preview has its own named MariaDB volume. Initial schema import uses `script/database.sql` once for an empty volume. Put later schema changes in new, numbered SQL files under `deploy/migrations`. The deployment applies them in filename order and records their checksums. Use retry-safe SQL because MariaDB can commit schema statements individually. Keep schema changes compatible with the previous application image until that image is retired. When startup fails, restoring the previous preview image preserves any completed database changes.
 
+## Connect Asterisk Manager
+
+To enable the preview's connection to host Asterisk, set `VOXINNOVA_AMI_HOST`, `VOXINNOVA_AMI_USERNAME`, and `VOXINNOVA_AMI_SECRET` in the deployment account's private `.env` on the VPS. Use the preview network's host gateway for the host and the dedicated Asterisk Manager account's hexadecimal password for the secret. The web container applies these settings at startup.
+
+Verify the preview container's IP after deployment if the account allows only one IP. A container replacement can change the address. The account used to test login and Ping has no telephony permissions. Queue and SIP changes require an account with the appropriate permissions and access to the generated configuration files on the host.
+
 Public HTTPS and telephony integration are a separate cutover. Before switching the domain, connect the host Asterisk and matching AGI scripts to the new release, verify AMI and scheduled jobs, and test a call.

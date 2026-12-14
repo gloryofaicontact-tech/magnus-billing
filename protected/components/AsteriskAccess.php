@@ -13,8 +13,8 @@ class AsteriskAccess
     public $nameSuccess = 'success';
 
     private $asmanager;
+    private $config;
     private static $instance;
-    private static $config;
 
     public static function instance($host = 'localhost', $user = 'magnus', $pass = 'magnussolution')
     {
@@ -35,8 +35,13 @@ class AsteriskAccess
     {
         if ($host == 'localhost' && file_exists('/etc/asterisk/asterisk2.conf')) {
             $configFile = '/etc/asterisk/asterisk2.conf';
-            $array      = parse_ini_file($configFile);
-            $host       = $array['host'];
+            $array      = parse_ini_file($configFile, false, INI_SCANNER_RAW);
+            $host       = $array['host'] ?? $host;
+            if ($user === 'magnus' && $pass === 'magnussolution' &&
+                !empty($array['username']) && !empty($array['secret'])) {
+                $user = $array['username'];
+                $pass = $array['secret'];
+            }
         }
         $this->asmanager->connect($host, $user, $pass);
     }

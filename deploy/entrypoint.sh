@@ -12,8 +12,27 @@ if [ "${1:-}" = apache2-foreground ]; then
         "$VOXINNOVA_DB_PASSWORD" > "$config"
     chgrp www-data "$config"
     chmod 640 "$config"
+
+    if [ -n "${VOXINNOVA_AMI_HOST:-}${VOXINNOVA_AMI_USERNAME:-}${VOXINNOVA_AMI_SECRET:-}" ]; then
+        case "${VOXINNOVA_AMI_HOST:-}" in
+            ''|*[!a-zA-Z0-9.-]*) echo "Set VOXINNOVA_AMI_HOST to the Asterisk host name or IPv4 address." >&2; exit 1 ;;
+        esac
+        case "${VOXINNOVA_AMI_USERNAME:-}" in
+            ''|*[!a-zA-Z0-9_.-]*) echo "Set VOXINNOVA_AMI_USERNAME to the Asterisk Manager username." >&2; exit 1 ;;
+        esac
+        case "${VOXINNOVA_AMI_SECRET:-}" in
+            ''|*[!0-9a-fA-F]*) echo "Set VOXINNOVA_AMI_SECRET to the hexadecimal Asterisk Manager password." >&2; exit 1 ;;
+        esac
+
+        config=/etc/asterisk/asterisk2.conf
+        printf 'host = "%s"\nusername = "%s"\nsecret = "%s"\n' \
+            "$VOXINNOVA_AMI_HOST" "$VOXINNOVA_AMI_USERNAME" "$VOXINNOVA_AMI_SECRET" > "$config"
+        chgrp www-data "$config"
+        chmod 640 "$config"
+    fi
+
     umask 022
-    unset VOXINNOVA_DB_PASSWORD
+    unset VOXINNOVA_DB_PASSWORD VOXINNOVA_AMI_HOST VOXINNOVA_AMI_USERNAME VOXINNOVA_AMI_SECRET
 fi
 
 exec docker-php-entrypoint "$@"
