@@ -1,0 +1,53 @@
+name: voxinnova-preview
+
+services:
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+      MARIADB_DATABASE: mbilling
+      MARIADB_USER: mbilling
+      MARIADB_PASSWORD: ${VOXINNOVA_DB_PASSWORD:?Set VOXINNOVA_DB_PASSWORD in .env}
+    volumes:
+      - db_data:/var/lib/mysql
+      - ${VOXINNOVA_SCHEMA_FILE:-../script/database.sql}:/docker-entrypoint-initdb.d/01-mbilling.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  migrate:
+    image: ${VOXINNOVA_IMAGE:?Set VOXINNOVA_IMAGE}
+    command: ["php", "/opt/voxinnova/migrate.php"]
+    environment:
+      VOXINNOVA_DB_PASSWORD: ${VOXINNOVA_DB_PASSWORD:?Set VOXINNOVA_DB_PASSWORD in .env}
+      VOXINNOVA_ADMIN_PASSWORD: ${VOXINNOVA_ADMIN_PASSWORD:?Set VOXINNOVA_ADMIN_PASSWORD in .env}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    image: ${VOXINNOVA_IMAGE:?Set VOXINNOVA_IMAGE}
+    restart: unless-stopped
+    environment:
+      VOXINNOVA_DB_PASSWORD: ${VOXINNOVA_DB_PASSWORD:?Set VOXINNOVA_DB_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${VOXINNOVA_HTTP_PORT:-8080}:80"
+    volumes:
+      - runtime:/var/www/html/protected/runtime
+      - assets:/var/www/html/assets
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(str_contains(@file_get_contents('http://127.0.0.1/index.php') ?: '', 'window.logged = ') ? 0 : 1);"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+volumes:
+  db_data:
+  runtime:
+  assets:

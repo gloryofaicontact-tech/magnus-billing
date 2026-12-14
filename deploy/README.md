@@ -1,0 +1,50 @@
+# Voxinnova VPS preview
+
+Pushes to `deploy` build the Sencha frontend, package it with PHP, start a clean MariaDB for verification, and publish the tested image to GitHub Container Registry. The VPS pulls the image by digest.
+
+## Set up the VPS once
+
+Use a dedicated SSH deployment account with Docker access. Install the public half of a dedicated deployment key in that account's `authorized_keys` and test it. Access to the Docker daemon gives this account administrative access to the VPS. Use the VPS console or an already trusted SSH session to verify the server host key.
+
+As the deployment account, run:
+
+```sh
+( umask 077
+  set -euC
+  mkdir -p "$HOME/.voxinnova-preview"
+  db_password=$(openssl rand -hex 32)
+  admin_password=$(openssl rand -hex 24)
+  printf 'VOXINNOVA_DB_PASSWORD=%s\nVOXINNOVA_ADMIN_PASSWORD=%s\n' \
+    "$db_password" "$admin_password" > "$HOME/.voxinnova-preview/.env"
+)
+```
+
+For a private package, use a GitHub account with read access to the package and log that deployment account into `ghcr.io` on the VPS. Use a token with `read:packages` via `docker login ghcr.io -u YOUR_GITHUB_USERNAME --password-stdin`.
+
+In GitHub repository settings, add these Actions variables and secrets.
+
+| Kind | Name | Value |
+| --- | --- | --- |
+| Variable | `VOXINNOVA_SSH_HOST` | VPS IP or hostname |
+| Variable | `VOXINNOVA_SSH_USER` | VPS deployment account |
+| Secret | `VOXINNOVA_SSH_KEY` | Private half of the deployment key |
+| Secret | `VOXINNOVA_SSH_KNOWN_HOSTS` | Verified OpenSSH known-hosts line for the VPS |
+| Variable | `VOXINNOVA_AUTO_DEPLOY` | Set to `true` after SSH and registry access are ready |
+
+With automatic deployment enabled, the next push to `deploy` builds and deploys the preview. To use GitHub's **Run workflow** button, the workflow file must also be present on the default branch, currently `main`. Select the `deploy` branch when running it.
+
+## Open the preview
+
+In PowerShell, sign in with the VPS account you normally use for testing:
+
+```powershell
+ssh -N -L 8081:127.0.0.1:8080 YOUR_SSH_USER@YOUR_VPS
+```
+
+Keep PowerShell open and visit `http://127.0.0.1:8081/`. The initial dashboard username is `root` and its password is the value of `VOXINNOVA_ADMIN_PASSWORD` in the deployment account's private `.env`. It is separate from the VPS login. Change the dashboard password through the app if needed.
+
+## Release changes
+
+The loopback preview has its own named MariaDB volume. Initial schema import uses `script/database.sql` once for an empty volume. Put later schema changes in new, numbered SQL files under `deploy/migrations`. The deployment applies them in filename order and records their checksums. Use retry-safe SQL because MariaDB can commit schema statements individually. Keep schema changes compatible with the previous application image until that image is retired. When startup fails, restoring the previous preview image preserves any completed database changes.
+
+Public HTTPS and telephony integration are a separate cutover. Before switching the domain, connect the host Asterisk and matching AGI scripts to the new release, verify AMI and scheduled jobs, and test a call.
