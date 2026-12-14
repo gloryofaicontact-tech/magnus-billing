@@ -12,7 +12,11 @@ Ext.define('MBilling.view.main.About', {
     autoShow: true,
     initComponent: function() {
         var me = this;
-        me.html = '<table width="330">' + '<tr>' + '<td><div align="center"><img height="30" src="resources/images/voxinnova-logo.png" alt="Voxinnova"></div></td>' + '</tr>' + '<tr>' + '<td height="110" colspan="2">' + '<fieldset style="padding: 5px; font: 10px tahoma,arial,helvetica; color:#949494; border: 0px;">' + '<b> Voxinnova is based on MagnusBilling, an open-source platform for VoIP providers<br />' + '<br>' + '<b>' + t('Version') + ':</b> ' + App.user.version + '<br />' + '<br>' + '<b>' + t('Site') + ':</b> <a id="credits" target="_blank" href="http://www.magnusbilling.org">www.magnusbilling.org</a><br />' + '<br>' + '<b>' + t('Contact') + ':</b> <a id="credits" target="_blank" href="mailto:info@magnussolution.com">info@magnussolution.com</a><br />' + '<br />' + '<div align="center">© Copyright 2005-2024 - <a id="credits" target="_blank" href="http://www.magnussolution.com">MagnusSolution<a></div>' + '</fieldset>' + '</td>' + '</tr>' + '</table>';
+        me.bodyPadding = 24;
+        me.html = '<img height="36" src="resources/images/voxinnova-logo.png" alt="Voxinnova">' +
+            '<p>' + Ext.String.htmlEncode(t('VoIP billing and routing')) + '</p>' +
+            '<p>' + Ext.String.htmlEncode(t('Version')) + ' ' +
+            Ext.String.htmlEncode(String(App.user.version || '')) + '</p>';
         me.callParent(arguments);
     }
 });

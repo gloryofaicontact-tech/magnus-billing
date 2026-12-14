@@ -129,8 +129,8 @@ class SmtpsController extends Controller
         }
 
         $mail = new Mail(Mail::$TYPE_SIGNUP, $modelUser->id);
-        $mail->setTitle('MagnusBilling email test');
-        $mail->setMessage('<br>Hi, this is a email from MagnusBilling.');
+        $mail->setTitle('Voxinnova email test');
+        $mail->setMessage('<br>Hi, this is a email from Voxinnova.');
         $mail->send();
 
         if (preg_match("/Erro/", $mail->output)) {

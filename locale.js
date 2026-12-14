@@ -1,9 +1,12 @@
-document.addEventListener('gesturestart', e => !window.disableMobileTemplate && e.preventDefault());
-document.addEventListener('gesturechange', e => !window.disableMobileTemplate && e.preventDefault());
-document.addEventListener('gestureend', e => !window.disableMobileTemplate && e.preventDefault());
-document.addEventListener('touchmove', e => !window.disableMobileTemplate && e.preventDefault(), {
-    passive: false
-}); (function () {
+['gesturestart', 'gesturechange', 'gestureend', 'touchmove'].forEach(function (eventName) {
+    document.addEventListener(eventName, function (event) {
+        var target = event.target;
+        if (!window.disableMobileTemplate && !(target.closest && target.closest('.voxinnova-login-window'))) {
+            event.preventDefault();
+        }
+    }, {passive: false});
+});
+(function () {
     var _constants = {};
     window.Locale = {
         load: function (constants) {
@@ -19,7 +22,8 @@ document.addEventListener('touchmove', e => !window.disableMobileTemplate && e.p
      * 
      */
     window.t = function (string) {
-        return _constants[string] || string;
+        var text = _constants[string] || string;
+        return typeof text === 'string' ? text.replace(/\bMagnus\s*(?:Billing|Solution)\b/gi, 'Voxinnova') : text;
     }
 }());
 (function () {
@@ -30,15 +34,22 @@ document.addEventListener('touchmove', e => !window.disableMobileTemplate && e.p
         }
     };
     window.h = function (string) {
-        if (_constants[string] && _constants[string].match(/\|\|/)) {
-            partOfString = _constants[string].split('||');
-            data = string.split('.');
-            return '<a href="https://wiki.magnusbilling.org/' + window.lang + '/source/modules/' + data[0] + '/' + data[0] + '.html#' + data[0] + '-' + data[1].replace('_', '-') + '" target="_blank" alt="' + partOfString[0] + '. ' + t('Click to more details') + '" class="tooltipHelp" > <img src="./resources/images/help.png" /> </a>&nbsp;&nbsp;&nbsp;';
-        } else if (_constants[string] && _constants[string].match(/\|http/)) {
-            partOfString = _constants[string].split('|');
-            return '<a href="' + partOfString[1] + '" target="_blank" alt="' + partOfString[0] + '" class="tooltipHelp" > <img src="./resources/images/help.png" /> </a>&nbsp;&nbsp;&nbsp;';
-        } else {
-            return _constants[string] ? '<a href="#" alt="' + _constants[string] + '" class="tooltipHelp" > <img src="./resources/images/help.png" /> </a>&nbsp;&nbsp;&nbsp;' : '';
+        var help = _constants[string];
+        if (!help) {
+            return '';
         }
+        var separator = help.search(/\|(?:\||https?:)/i),
+            text = separator < 0 ? help : help.slice(0, separator),
+            link = separator < 0 ? '' : help.slice(separator + 1).trim(),
+            description = text.replace(/https?:\/\/[^\s|]*(?:magnusbilling|magnussolution)\.(?:org|com)[^\s|]*/gi, '').trim(),
+            title = Ext.String.htmlEncode(t(description)),
+            icon = '<img src="./resources/images/help.png" alt="">',
+            attributes = ' class="tooltipHelp" alt="' + title + '" aria-label="' + title + '"';
+
+        if (/^https?:\/\//i.test(link) && !/(?:magnusbilling|magnussolution)\.(?:org|com)/i.test(link)) {
+            return '<a href="' + Ext.String.htmlEncode(link) + '" target="_blank" rel="noopener noreferrer"' +
+                attributes + '>' + icon + '</a>&nbsp;&nbsp;&nbsp;';
+        }
+        return '<span tabindex="0"' + attributes + '>' + icon + '</span>&nbsp;&nbsp;&nbsp;';
     }
 }());

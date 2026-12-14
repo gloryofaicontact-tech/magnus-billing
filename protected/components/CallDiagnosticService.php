@@ -63,7 +63,7 @@ class CallDiagnosticService
             'AGI_TIMEOUT' => ['failed', 'The AGI diagnostic timed out.', 'Review external routing checks and try again.'],
             'AGI_INVALID_OUTPUT' => ['failed', 'The AGI returned an invalid diagnostic result.', 'Review the AGI diagnostic log.'],
             'AGI_RESULT_SERIALIZATION_FAILED' => ['failed', 'The AGI diagnostic result could not be serialized.', 'Review the diagnostic data encoding and run the test again.'],
-            'OUTBOUND_READY' => ['passed', 'MagnusBilling can send this call to a trunk.', 'No configuration change is required.'],
+            'OUTBOUND_READY' => ['passed', 'Voxinnova can send this call to a trunk.', 'No configuration change is required.'],
             'DID_READY' => ['passed', 'The internal DID routing configuration is valid.', 'No configuration change is required.'],
             'ROUTING_LOOP_DETECTED' => ['failed', 'A routing loop was detected.', 'Remove the circular destination or forward.'],
         ];
@@ -75,11 +75,11 @@ class CallDiagnosticService
             'AGI_SCRIPT_NOT_ACCESSIBLE' => [
                 'The AGI script is not accessible.',
                 'The diagnostic process could not read the AGI script or access its directory.',
-                'Verify the MagnusBilling installation path and the file permissions shown below.',
+                'Verify the Voxinnova installation path and the file permissions shown below.',
             ],
             'PHP_CLI_NOT_FOUND' => [
                 'PHP CLI was not found.',
-                'The diagnostic requires an executable PHP command-line binary on the MagnusBilling server.',
+                'The diagnostic requires an executable PHP command-line binary on the Voxinnova server.',
                 'Install or configure PHP CLI and run the diagnostic again.',
             ],
             'AGI_PROCESS_START_FAILED' => [
@@ -129,7 +129,7 @@ class CallDiagnosticService
             ],
             'DIAGNOSTIC_CODE_ERROR' => [
                 'The diagnostic stopped because of an application error.',
-                'MagnusBilling caught an unexpected code error before the diagnostic could finish.',
+                'Voxinnova caught an unexpected code error before the diagnostic could finish.',
                 'Send the diagnostic ID and the application error shown below to support.',
             ],
         ];

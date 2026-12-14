@@ -225,7 +225,8 @@ html:not(.mb-macos) .auth-locked-window .auth-dialog .x-panel-body:after {
     position: absolute;
 }
 
-.tooltipHelp:hover:after {
+.tooltipHelp:hover:after,
+.tooltipHelp:focus-visible:after {
     background: #333;
     border-radius: 5px;
     top: 10px;
@@ -240,7 +241,8 @@ html:not(.mb-macos) .auth-locked-window .auth-dialog .x-panel-body:after {
     text-align: left;
 }
 
-.tooltipHelp:hover:before {
+.tooltipHelp:hover:before,
+.tooltipHelp:focus-visible:before {
     border: solid;
     border-color: #333 transparent;
     border-left: 6px 6px 0 6px;
@@ -3838,6 +3840,101 @@ div.ux-taskbar div.x-toolbar {
 
 .voxinnova-login-brand {
     margin: 0 0 16px;
+}
+
+.voxinnova-login-window,
+.voxinnova-login-window > .x-window-body {
+    border: 0 !important;
+    border-radius: 0;
+    background: #f5f7fa !important;
+    touch-action: pan-y pinch-zoom;
+}
+
+.voxinnova-login-stage {
+    overflow: hidden;
+    border-radius: 22px;
+    background: #fff;
+    box-shadow: 0 22px 65px rgb(34 57 75 / 13%), 0 0 0 1px rgb(34 57 75 / 8%);
+}
+
+.voxinnova-login-artwork {
+    background:
+        url('images/login-page.png') center / 94% auto no-repeat,
+        radial-gradient(ellipse at 35% 35%, #31586b, #22394b 70%);
+}
+
+.voxinnova-login-card,
+.voxinnova-login-card > .x-panel-body {
+    background: #fff !important;
+}
+
+.voxinnova-login-card .voxinnova-login-brand img {
+    width: 172px;
+}
+
+.voxinnova-login-heading {
+    color: var(--vox-navy);
+    font: 700 clamp(20px, 4vw, 27px)/1.2 system-ui, sans-serif;
+}
+
+.voxinnova-login-field .x-form-item-label-inner {
+    color: var(--vox-navy);
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.voxinnova-login-field .x-form-trigger-wrap {
+    overflow: hidden;
+    border: 1px solid var(--vox-border);
+    border-radius: 9px;
+    background: var(--vox-surface);
+}
+
+.voxinnova-login-field .x-form-text {
+    min-height: 44px;
+    padding: 8px 12px;
+    background: transparent;
+    color: var(--vox-navy);
+    font-size: 16px;
+}
+
+.voxinnova-login-card .voxinnova-login-submit,
+.voxinnova-login-card .voxinnova-login-secondary {
+    border-radius: 9px;
+}
+
+.voxinnova-login-card .voxinnova-login-submit .x-btn-inner {
+    font-weight: 700;
+}
+
+.voxinnova-login-card .voxinnova-login-secondary:not(.x-btn-disabled) {
+    border-color: var(--vox-border) !important;
+    background: #fff !important;
+}
+
+.voxinnova-login-card .voxinnova-login-recovery:not(.x-btn-disabled) {
+    border-color: transparent !important;
+    background: transparent !important;
+}
+
+.voxinnova-login-card .voxinnova-login-secondary:not(.x-btn-disabled).x-btn-over,
+.voxinnova-login-card .voxinnova-login-recovery:not(.x-btn-disabled).x-btn-over {
+    background: var(--vox-orange-tint) !important;
+}
+
+.voxinnova-login-card .voxinnova-login-recovery .x-btn-inner {
+    color: var(--vox-orange-ink) !important;
+    white-space: normal;
+}
+
+.voxinnova-login-links .voxinnova-login-recovery {
+    border-radius: 8px;
+}
+
+@media (max-width: 480px) {
+    .voxinnova-login-stage {
+        border-radius: 16px;
+    }
 }
 
 .mb-mac-login-brand .mb-mac-login-app-icon {

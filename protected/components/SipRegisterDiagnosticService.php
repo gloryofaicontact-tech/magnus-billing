@@ -157,7 +157,7 @@ class SipRegisterDiagnosticService
         if (! $endpoint || strtolower($this->lastValue($endpoint, 'type')) !== 'endpoint') {
             $steps[] = $this->step('REGISTER_PJSIP_ENDPOINT_NOT_GENERATED', 'Generated PJSIP endpoint', 'failed',
                 'The selected SIP endpoint is missing from pjsip_magnus_user.conf.',
-                'Regenerate the MagnusBilling PJSIP user configuration and reload PJSIP.');
+                'Regenerate the Voxinnova PJSIP user configuration and reload PJSIP.');
             return ['readable' => true, 'steps' => $steps];
         }
 
@@ -203,7 +203,7 @@ class SipRegisterDiagnosticService
             $details[] = ['label' => Yii::t('zii', 'Inconsistent fields'), 'value' => implode(', ', $errors)];
             $steps[] = $this->step('REGISTER_PJSIP_CONFIGURATION_INCONSISTENT', 'Generated PJSIP endpoint', 'failed',
                 'The generated PJSIP endpoint does not match the SIP account configuration.',
-                'Regenerate the MagnusBilling PJSIP user configuration and reload PJSIP.', $details);
+                'Regenerate the Voxinnova PJSIP user configuration and reload PJSIP.', $details);
         } else {
             $message = $ipOnly
                 ? 'The generated endpoint is configured for authentication exclusively by IP and is not expected to REGISTER with a password.'
@@ -239,7 +239,7 @@ class SipRegisterDiagnosticService
         if ($endpoint === '' || preg_match('/unable to find|not found|no such endpoint/i', $endpoint)) {
             return ['checked' => true, 'steps' => [$this->step(
                 'REGISTER_ASTERISK_ENDPOINT_NOT_LOADED', 'Asterisk loaded endpoint', 'failed',
-                'The endpoint exists in MagnusBilling but is not loaded in Asterisk.',
+                'The endpoint exists in Voxinnova but is not loaded in Asterisk.',
                 'Regenerate the PJSIP configuration and reload PJSIP.'
             )]];
         }
@@ -283,7 +283,7 @@ class SipRegisterDiagnosticService
                 'Correct the authentication username on the device so it exactly matches the selected SIP account.'],
             'endpoint_missing' => ['REGISTER_ENDPOINT_MISSING', 'failed',
                 'Asterisk could not match the REGISTER request to a loaded SIP endpoint.',
-                'Regenerate and reload the MagnusBilling PJSIP configuration, then try again.'],
+                'Regenerate and reload the Voxinnova PJSIP configuration, then try again.'],
             'acl_failed' => ['REGISTER_ACL_FAILED', 'failed',
                 'Asterisk rejected the REGISTER source address because it is not permitted by the endpoint access rules.',
                 'Review the permitted IP or network configured for this SIP account.'],
@@ -482,13 +482,13 @@ class SipRegisterDiagnosticService
                     'value' => $row['ip'] . ($row['jail'] ? ' — ' . $row['jail'] : '') . ' — ' . $row['date'],
                 ];
             }
-            $steps[] = $this->step('REGISTER_FIREWALL_BLOCKED', 'MagnusBilling firewall', 'failed',
-                'The REGISTER source IP is recorded as blocked in the MagnusBilling firewall.',
+            $steps[] = $this->step('REGISTER_FIREWALL_BLOCKED', 'Voxinnova firewall', 'failed',
+                'The REGISTER source IP is recorded as blocked in the Voxinnova firewall.',
                 'Confirm that the IP belongs to the customer before removing the block.', $details);
         } else {
-            $steps[] = $this->step('REGISTER_FIREWALL_CLEAR', 'MagnusBilling firewall', 'passed',
+            $steps[] = $this->step('REGISTER_FIREWALL_CLEAR', 'Voxinnova firewall', 'passed',
                 'The REGISTER source IP is not listed as blocked in pkg_firewall.',
-                'No MagnusBilling firewall change is required.');
+                'No Voxinnova firewall change is required.');
         }
         if ($live['checked'] && $live['matches']) {
             $steps[] = $this->step('REGISTER_FAIL2BAN_BLOCKED', 'Fail2Ban', 'failed',

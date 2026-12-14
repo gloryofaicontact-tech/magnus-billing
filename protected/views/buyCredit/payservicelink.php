@@ -16,7 +16,7 @@ form {
 <?php if (file_exists("resources/images/logo_custom.png")): ?>
 	<img width="200" src="../../resources/images/logo_custom.png">
 <?php else: ?>
-	<img src="../../resources/images/logo.png">
+	<img src="../../resources/images/voxinnova-logo.png" alt="Voxinnova">
 <?php endif;?>
 </dir>
 <?php $form = $this->beginWidget('CActiveForm', array(

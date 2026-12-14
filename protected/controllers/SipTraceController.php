@@ -579,7 +579,7 @@ class SipTraceController extends Controller
     public function actionExport()
     {
         header('Content-type: application/csv; charset=utf-8');
-        header('Content-Disposition: inline; filename="MagnusBilling_siptrace_' . time() . '.log"');
+        header('Content-Disposition: inline; filename="Voxinnova_siptrace_' . time() . '.log"');
         header('Content-Transfer-Encoding: binary');
 
         header('Accept-Ranges: bytes');

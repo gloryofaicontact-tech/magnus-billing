@@ -97,7 +97,7 @@ class PjsipIpAuthenticationProbe
                 'PJSIP_IP_INBOUND_AUTH_ENABLED',
                 'warning',
                 'The endpoint matches the configured IP, but inbound authentication is also enabled. Asterisk will request credentials with 401 even after identifying the endpoint by IP.',
-                'Regenerate the MagnusBilling PJSIP configuration so this IP-only account is loaded without inbound authentication.',
+                'Regenerate the Voxinnova PJSIP configuration so this IP-only account is loaded without inbound authentication.',
                 $host,
                 $identify['value'],
                 $inboundAuth
@@ -121,7 +121,7 @@ class PjsipIpAuthenticationProbe
                 'PJSIP_IP_INBOUND_AUTH_MISSING',
                 'warning',
                 'The fixed-IP endpoint is configured to require credentials, but Asterisk has no inbound authentication loaded for it.',
-                'Regenerate the MagnusBilling PJSIP configuration and verify that the account password is valid.',
+                'Regenerate the Voxinnova PJSIP configuration and verify that the account password is valid.',
                 $host,
                 $identify['value'],
                 Yii::t('zii', 'Not configured')

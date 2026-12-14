@@ -224,7 +224,7 @@ class FailedCallTrunkRuntimeProbe
             $base['checked'] = true;
             $base['status'] = 'configured_inactive';
             $base['summary'] = self::translate(
-                'The trunk is currently disabled in MagnusBilling.'
+                'The trunk is currently disabled in Voxinnova.'
             );
             $base['source'] = 'pkg_trunk.status';
             $base['contactIps'] = $this->configuredIps($metadata);

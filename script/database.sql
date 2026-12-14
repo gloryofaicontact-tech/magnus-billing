@@ -33,8 +33,8 @@ CREATE TABLE `pkg_alarm` (
   `id_plan` int DEFAULT NULL,
   `email` varchar(100) DEFAULT NULL,
   `last_notification` timestamp NOT NULL DEFAULT '0000-00-00 00:00:00',
-  `subject` varchar(200) NOT NULL DEFAULT 'MagnusBilling ALARM',
-  `message` varchar(1000) NOT NULL DEFAULT 'MagnusBilling ALARM email body, customize',
+  `subject` varchar(200) NOT NULL DEFAULT 'Voxinnova ALARM',
+  `message` varchar(1000) NOT NULL DEFAULT 'Voxinnova ALARM email body, customize',
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;

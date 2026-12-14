@@ -446,7 +446,7 @@ class FailedCallDiagnosticService
                     ['sip_code_' . $code],
                     $explicitMedia ? ['explicit_provider_reason'] : []
                 ),
-                ['Compare the codecs allowed by MagnusBilling and the provider.']
+                ['Compare the codecs allowed by Voxinnova and the provider.']
             );
         }
         if ($code === 480) {

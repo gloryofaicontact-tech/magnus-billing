@@ -76,7 +76,7 @@ class SignupController extends Controller
             }
 
             if ($this->config['global']['signup_admin_email'] == 1) {
-                $mail->setTitle('NEW USER SIGNUP FROM MAGNUSBILLING SIGNUP FORM. USERNAME ');
+                $mail->setTitle('NEW USER SIGNUP FROM VOXINNOVA SIGNUP FORM. USERNAME ');
                 $mail->send($this->config['global']['admin_email']);
             }
 
@@ -197,7 +197,7 @@ class SignupController extends Controller
                         }
 
                         if ($this->config['global']['signup_admin_email'] == 1) {
-                            $mail->setTitle('NEW USER SIGNUP FROM MAGNUSBILLING SIGNUP FORM. USERNAME ');
+                            $mail->setTitle('NEW USER SIGNUP FROM VOXINNOVA SIGNUP FORM. USERNAME ');
                             $mail->send($this->config['global']['admin_email']);
                         }
 
