@@ -23,6 +23,9 @@ start_release() {
     if [[ -f "$state/database-volume.yml" ]]; then
         compose_files+=(-f "$state/database-volume.yml")
     fi
+    if [[ -f "$state/asterisk-files.yml" ]]; then
+        compose_files+=(-f "$state/asterisk-files.yml")
+    fi
 
     VOXINNOVA_IMAGE=$(<"$directory/image") \
     VOXINNOVA_SCHEMA_FILE="$state/database.sql" \
