@@ -88,6 +88,19 @@ jobs:
             curl -fsS "$base/$asset" -o /dev/null
           done
 
+      - name: Verify host billing bundle
+        run: |
+          bundle="$RUNNER_TEMP/host-billing.tar.gz"
+          docker run --rm --network none --entrypoint /bin/sh voxinnova:ci \
+            /opt/voxinnova/export-host-billing.sh > "$bundle"
+          mkdir "$RUNNER_TEMP/host-billing"
+          tar -xzf "$bundle" -C "$RUNNER_TEMP/host-billing"
+          test -x "$RUNNER_TEMP/host-billing/resources/asterisk/mbilling.php"
+          test -s "$RUNNER_TEMP/host-billing/protected/config/cron.php"
+          test -s "$RUNNER_TEMP/host-billing/yii/framework/yii.php"
+          php -l "$RUNNER_TEMP/host-billing/resources/asterisk/mbilling.php"
+          php -l "$RUNNER_TEMP/host-billing/cron.php"
+
       - name: Publish verified image
         id: publish
         env:

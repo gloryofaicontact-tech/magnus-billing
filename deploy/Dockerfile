@@ -8,7 +8,7 @@ RUN apt-get update \
 
 COPY deploy/apache.conf /etc/apache2/conf-available/voxinnova.conf
 COPY .docker-dev/php.ini /usr/local/etc/php/conf.d/voxinnova.ini
-COPY deploy/entrypoint.sh deploy/migrate.php /opt/voxinnova/
+COPY deploy/entrypoint.sh deploy/migrate.php deploy/export-host-billing.sh /opt/voxinnova/
 COPY deploy/migrations/ /opt/voxinnova/migrations/
 COPY index.php cron.php record.php icons.js robots.txt /var/www/html/
 COPY protected/ /var/www/html/protected/
@@ -21,6 +21,7 @@ COPY build/production/MBilling/ /var/www/html/
 RUN a2enconf voxinnova \
     && mkdir -p /etc/asterisk /var/www/html/protected/runtime /var/www/html/assets \
     && chown www-data:www-data /var/www/html/protected/runtime /var/www/html/assets \
+    && chmod 755 /var/www/html/resources/asterisk/mbilling.php \
     && printf '\ndisplay_errors = Off\nlog_errors = On\n' >> /usr/local/etc/php/conf.d/voxinnova.ini \
     && sed -i "s/define('YII_DEBUG', true)/define('YII_DEBUG', false)/" /var/www/html/index.php \
     && sed -i "s/Ext.repoDevMode = true;/Ext.repoDevMode = false;/; s/var theme = window.isTablet .* : window.theme;/var theme = 'blue-triton';/" /var/www/html/index.html \

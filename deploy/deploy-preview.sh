@@ -16,7 +16,6 @@ flock 9
 if [[ ! -s "$state/database.sql" ]]; then
     install -m 644 "$release/database.sql" "$state/database.sql"
 fi
-printf '%s\n' "$image" > "$release/image"
 
 start_release() {
     local directory=$1
@@ -26,6 +25,16 @@ start_release() {
 }
 
 docker pull "$image"
+bundle=$(mktemp "$release/.host-billing.XXXXXX")
+if ! docker run --rm --network none --entrypoint /bin/sh "$image" \
+    /opt/voxinnova/export-host-billing.sh > "$bundle"; then
+    rm -f -- "$bundle"
+    echo "Could not stage the host billing files for this release." >&2
+    exit 1
+fi
+mv -- "$bundle" "$release/host-billing.tar.gz"
+printf '%s\n' "$image" > "$release/image"
+
 if start_release "$release"; then
     printf '%s\n' "$release_id" > "$state/current.next"
     mv "$state/current.next" "$state/current"

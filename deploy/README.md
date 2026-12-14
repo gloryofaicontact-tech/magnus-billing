@@ -53,3 +53,5 @@ To enable the preview's connection to host Asterisk, set `VOXINNOVA_AMI_HOST`, `
 Verify the preview container's IP after deployment if the account allows only one IP. A container replacement can change the address. The account used to test login and Ping has no telephony permissions. Queue and SIP changes require an account with the appropriate permissions and access to the generated configuration files on the host.
 
 Public HTTPS and telephony integration are a separate cutover. Before switching the domain, connect the host Asterisk and matching AGI scripts to the new release, verify AMI and scheduled jobs, and test a call.
+
+Every deployment stages `host-billing.tar.gz` alongside the release's Compose file in `~/.voxinnova-preview/releases/<release-id>/`. It comes from the same image digest as the web app. It contains the AGI and cron scripts and their PHP dependencies. During cutover, install the bundle at the host billing path with the VPS's Asterisk and database configuration. Several scripts still reference `/var/www/html/mbilling`, so preserve that path when activating the bundle.
