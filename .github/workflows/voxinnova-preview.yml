@@ -104,7 +104,6 @@ jobs:
           printf 'image=%s\n' "$image" >> "$GITHUB_OUTPUT"
 
   deploy:
-    if: github.event_name == 'workflow_dispatch' || vars.VOXINNOVA_AUTO_DEPLOY == 'true'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15

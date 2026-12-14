@@ -29,9 +29,8 @@ In GitHub repository settings, add these Actions variables and secrets.
 | Variable | `VOXINNOVA_SSH_USER` | VPS deployment account |
 | Secret | `VOXINNOVA_SSH_KEY` | Private half of the deployment key |
 | Secret | `VOXINNOVA_SSH_KNOWN_HOSTS` | Verified OpenSSH known-hosts line for the VPS |
-| Variable | `VOXINNOVA_AUTO_DEPLOY` | Set to `true` after SSH and registry access are ready |
 
-With automatic deployment enabled, the next push to `deploy` builds and deploys the preview. To use GitHub's **Run workflow** button, the workflow file must also be present on the default branch, currently `main`. Select the `deploy` branch when running it.
+Once SSH and registry access are ready, push to `deploy` to build and deploy the preview. The deployment starts after a successful build. To use GitHub's **Run workflow** button, the workflow file must also be present on the default branch, currently `main`. Select the `deploy` branch when running it.
 
 ## Open the preview
 
