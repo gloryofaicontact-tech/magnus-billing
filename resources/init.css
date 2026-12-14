@@ -3857,7 +3857,11 @@ div.ux-taskbar div.x-toolbar {
     box-shadow: 0 22px 65px rgb(34 57 75 / 13%), 0 0 0 1px rgb(34 57 75 / 8%);
 }
 
-.voxinnova-login-artwork {
+.voxinnova-login-stage.voxinnova-login-with-artwork::before {
+    position: absolute;
+    inset: 0 420px 0 0;
+    pointer-events: none;
+    content: '';
     background:
         url('images/login-page.png') center / 94% auto no-repeat,
         radial-gradient(ellipse at 35% 35%, #31586b, #22394b 70%);

@@ -38,17 +38,11 @@ Ext.define('MBilling.view.main.Login', {
         me.items = [{
             xtype: 'container',
             itemId: 'loginStage',
-            cls: 'voxinnova-login-stage',
+            cls: 'voxinnova-login-stage' + (layout.showArtwork ? ' voxinnova-login-with-artwork' : ''),
             width: layout.width,
             margin: '16 0',
-            layout: {type: 'hbox', align: 'stretchmax'},
+            layout: {type: 'vbox', align: 'end'},
             items: [{
-                xtype: 'component',
-                itemId: 'loginArtwork',
-                cls: 'voxinnova-login-artwork',
-                flex: 1,
-                hidden: !layout.showArtwork
-            }, {
                 xtype: 'panel',
                 itemId: 'loginCard',
                 cls: 'voxinnova-login-card',
@@ -169,7 +163,11 @@ Ext.define('MBilling.view.main.Login', {
         this.loginViewportWidth = width;
         Ext.suspendLayouts();
         try {
-            stage.getComponent('loginArtwork').setVisible(layout.showArtwork);
+            if (layout.showArtwork) {
+                stage.addCls('voxinnova-login-with-artwork');
+            } else {
+                stage.removeCls('voxinnova-login-with-artwork');
+            }
             stage.getComponent('loginCard').setWidth(layout.cardWidth);
             stage.setWidth(layout.width);
         } finally {

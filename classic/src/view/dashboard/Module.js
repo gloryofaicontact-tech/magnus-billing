@@ -8,7 +8,6 @@ Ext.define('MBilling.view.dashboard.Module', {
     extend: 'Ext.panel.Panel',
     alias: 'widget.dashboardmodule',
     autoShow: true,
-    xtype: 'container',
     bodyPadding: 5,
     scrollable: 'y',
     requires: ['Ext.ux.layout.ResponsiveColumn', 'MBilling.view.dashboard.Network', 'MBilling.view.dashboard.TrendChart', 'MBilling.view.dashboard.DashboardController'],
@@ -19,7 +18,10 @@ Ext.define('MBilling.view.dashboard.Module', {
         resize: 'onDashboardResize'
     },
     initComponent: function() {
-        var me = this;
+        var me = this,
+            showDid = false,
+            showBuy = false,
+            showCampaignDashboard = false;
         if (window.customDashboard && !App.user.isAdmin) {
             me.items = [{
                 header: false,
@@ -34,9 +36,8 @@ Ext.define('MBilling.view.dashboard.Module', {
             }];
         } else {
             //verifica se a opção comprar credito e did estao ativos
-            showDid = showBuy = showCampaignDashBoad = false;
             if (!App.user.isAdmin) {
-                Ext.each(App.user.menu, function(menuItem) {
+                Ext.each(App.user.menu || [], function(menuItem) {
                     if (!Ext.isEmpty(menuItem.rows)) {
                         Ext.each(menuItem.rows, function(item) {
                             if (item.module == 'didbuy') {
@@ -46,14 +47,11 @@ Ext.define('MBilling.view.dashboard.Module', {
                                 showBuy = true;
                             }
                             if (item.module == 'campaign') {
-                                showCampaignDashBoad = true;
+                                showCampaignDashboard = true;
                             }
                         }, me);
                     }
                 }, me);
-                if (App.user.social_media_network.length > 10) {
-                    facebookhtml = '<br><iframe src="' + App.user.social_media_network + '" scrolling="no" frameborder="0" style="border:none; overflow:hidden; width:100%; height:600px; margin-top:0px" allowTransparency="true"></iframe>';
-                }
             }
             var height = Math.max(260, (Ext.Element.getViewportHeight() - 130) / 2);
             if (App.user.isAdmin) {
@@ -155,7 +153,7 @@ Ext.define('MBilling.view.dashboard.Module', {
                     }]
                 }]
             } else {
-                if (App.user.showMCDashBoard == true && showCampaignDashBoad) {
+                if (App.user.showMCDashBoard == true && showCampaignDashboard) {
                     me.items = [{
                         xtype: 'campaigndashboardlist',
                         header: true,
@@ -165,25 +163,27 @@ Ext.define('MBilling.view.dashboard.Module', {
                         cls: 'dashboard-main-chart shadow'
                     }]
                 } else {
-                    me.items = [{
-                        xtype: 'buycreditmodule',
-                        header: true,
-                        title: t('Buy credit'),
-                        // 60% width when viewport is big enough,
-                        // 100% when viewport is small
-                        height: height,
-                        userCls: 'big-50 small-100',
-                        hidden: !showBuy,
-                        cls: 'dashboard-main-chart shadow'
-                    }, {
-                        xtype: 'didbuymodule',
-                        header: true,
-                        title: t('Buy DID'),
-                        height: height,
-                        userCls: 'big-50 small-100',
-                        hidden: !showDid || !App.user.isClient,
-                        cls: 'dashboard-main-chart shadow'
-                    }]
+                    me.items = [];
+                    if (showBuy) {
+                        me.items.push({
+                            xtype: 'buycreditmodule',
+                            header: true,
+                            title: t('Buy credit'),
+                            height: height,
+                            userCls: 'big-50 small-100',
+                            cls: 'dashboard-main-chart shadow'
+                        });
+                    }
+                    if (showDid && App.user.isClient) {
+                        me.items.push({
+                            xtype: 'didbuymodule',
+                            header: true,
+                            title: t('Buy DID'),
+                            height: height,
+                            userCls: 'big-50 small-100',
+                            cls: 'dashboard-main-chart shadow'
+                        });
+                    }
                 }
             }
         }

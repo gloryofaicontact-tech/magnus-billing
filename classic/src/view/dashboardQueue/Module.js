@@ -7,40 +7,31 @@
 Ext.define('MBilling.view.dashboardQueue.Module', {
     extend: 'Ext.panel.Panel',
     alias: 'widget.dashboardqueuemodule',
+    requires: ['Ext.ux.layout.ResponsiveColumn', 'MBilling.view.queue.ListDashboard', 'MBilling.view.queueMember.ListDashboard'],
     autoShow: true,
     header: false,
+    scrollable: 'y',
+    layout: 'responsivecolumn',
     initComponent: function() {
-        var me = this;
+        var me = this,
+            monitorHeight = Math.max(320, Math.floor(Ext.Element.getViewportHeight() * 0.65));
         me.items = [{
-            xtype: 'dashboard',
-            width: !window.isDesktop ? width : 'NULL',
-            header: false,
-            listeners: {
-                activate: 'setRunnerInfoSystem'
-            },
-            glyph: icons.home,
-            title: t('Home'),
-            stateful: false,
+            xtype: 'panel',
+            title: t('Queue monitor'),
+            userCls: 'big-50 small-100',
+            height: monitorHeight,
+            layout: 'fit',
             items: [{
-                columnWidth: 1 / 2,
-                items: [{
-                    title: t('Queue monitor'),
-                    items: {
-                        xtype: 'queuedashboardlist'
-                    },
-                    height: window.heightView
-                }]
-            }, {
-                columnWidth: 1 / 2,
-                items: [{
-                    title: t('Agent monitor'),
-                    iconCls: 'icon-chart-column',
-                    glyph: undefined,
-                    items: {
-                        xtype: 'queuememberdashboardlist'
-                    },
-                    height: window.heightView
-                }]
+                xtype: 'queuedashboardlist'
+            }]
+        }, {
+            xtype: 'panel',
+            title: t('Agent monitor'),
+            userCls: 'big-50 small-100',
+            height: monitorHeight,
+            layout: 'fit',
+            items: [{
+                xtype: 'queuememberdashboardlist'
             }]
         }];
         me.callParent(arguments);

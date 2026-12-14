@@ -1,0 +1,4 @@
+<FilesMatch "^OpenSans-[A-Za-z]+\.ttf$">
+    Order Deny,Allow
+    Allow from all
+</FilesMatch>
