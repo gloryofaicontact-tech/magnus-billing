@@ -51,7 +51,8 @@ return [
             'dryRun'           => false,
         ],
         'db'           => [
-            'connectionString' => 'mysql:host=' . $array['dbhost'] . ';dbname=' . $array['dbname'] . '',
+            'connectionString' => 'mysql:host=' . $array['dbhost'] . ';dbname=' . $array['dbname']
+                . ';port=' . (int) ($array['dbport'] ?? 3306),
             'emulatePrepare'   => true,
             'username'         => $array['dbuser'],
             'password'         => $array['dbpass'],

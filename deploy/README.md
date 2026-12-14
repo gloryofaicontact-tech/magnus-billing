@@ -55,3 +55,5 @@ Verify the preview container's IP after deployment if the account allows only on
 Public HTTPS and telephony integration are a separate cutover. Before switching the domain, connect the host Asterisk and matching AGI scripts to the new release, verify AMI and scheduled jobs, and test a call.
 
 Every deployment stages `host-billing.tar.gz` alongside the release's Compose file in `~/.voxinnova-preview/releases/<release-id>/`. It comes from the same image digest as the web app. It contains the AGI and cron scripts and their PHP dependencies. During cutover, install the bundle at the host billing path with the VPS's Asterisk and database configuration. Several scripts still reference `/var/www/html/mbilling`, so preserve that path when activating the bundle.
+
+The Voxinnova database listens on `127.0.0.1:3307` on the VPS for the host billing scripts. The web container still uses the Compose database service on port `3306`. When switching host billing, set `dbhost = 127.0.0.1` and `dbport = 3307` in the host billing database configuration. Keep the old server's database credentials available for rollback.

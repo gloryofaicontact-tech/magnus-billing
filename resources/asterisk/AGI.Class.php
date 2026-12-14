@@ -100,7 +100,8 @@ class AGI extends PDO
         $this->database = $array['dbname'];
         $this->user     = $array['dbuser'];
         $this->pass     = $array['dbpass'];
-        $dns            = $this->engine . ':dbname=' . $this->database . ";host=" . $this->host;
+        $dns            = $this->engine . ':dbname=' . $this->database . ';host=' . $this->host
+            . ';port=' . (int) ($array['dbport'] ?? 3306);
 
         // load config
         if ( ! is_null($config) && file_exists($config)) {

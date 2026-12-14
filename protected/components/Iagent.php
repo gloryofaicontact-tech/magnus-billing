@@ -14,7 +14,9 @@ class Iagent
     }
     public static function db() {
         $s=parse_ini_file('/etc/asterisk/res_config_mysql.conf');
-        return new PDO('mysql:host='.$s['dbhost'].';dbname='.$s['dbname'].';charset=utf8mb4',$s['dbuser'],$s['dbpass'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_EMULATE_PREPARES=>false]);
+        $dsn = 'mysql:host=' . $s['dbhost'] . ';dbname=' . $s['dbname']
+            . ';port=' . (int) ($s['dbport'] ?? 3306) . ';charset=utf8mb4';
+        return new PDO($dsn, $s['dbuser'], $s['dbpass'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_EMULATE_PREPARES => false]);
     }
     public static function agent(array $row) {
         if ((int)($row['activated'] ?? 0)!==1 || !in_array($row['model'] ?? '',self::MODELS,true)) throw new RuntimeException('Agent disabled or unsupported model');
