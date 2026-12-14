@@ -147,5 +147,6 @@ jobs:
           release="$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           remote_dir=".voxinnova-preview/releases/$release"
           ssh "${options[@]}" "$target" "umask 077; mkdir -p '$remote_dir'"
-          scp "${options[@]}" deploy/compose.yml script/database.sql "$target:$remote_dir/"
+          scp "${options[@]}" deploy/compose.yml deploy/bp.voxinnova.com.conf \
+            deploy/publish-fqdn.sh script/database.sql "$target:$remote_dir/"
           ssh "${options[@]}" "$target" "bash -s -- '$release' '$IMAGE'" < deploy/deploy-preview.sh

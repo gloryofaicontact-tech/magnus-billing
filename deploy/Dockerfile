@@ -19,6 +19,7 @@ COPY resources/ /var/www/html/resources/
 COPY build/production/MBilling/ /var/www/html/
 
 RUN a2enconf voxinnova \
+    && a2enmod remoteip \
     && mkdir -p /etc/asterisk /var/www/html/protected/runtime /var/www/html/assets \
     && chown www-data:www-data /var/www/html/protected/runtime /var/www/html/assets \
     && chmod 755 /var/www/html/resources/asterisk/mbilling.php \

@@ -52,7 +52,20 @@ To enable the preview's connection to host Asterisk, set `VOXINNOVA_AMI_HOST`, `
 
 Verify the preview container's IP after deployment if the account allows only one IP. A container replacement can change the address. The account used to test login and Ping has no telephony permissions. Queue and SIP changes require an account with the appropriate permissions and access to the generated configuration files on the host.
 
-Public HTTPS and telephony integration are a separate cutover. Before switching the domain, connect the host Asterisk and matching AGI scripts to the new release, verify AMI and scheduled jobs, and test a call.
+## Publish the dashboard at bp.voxinnova.com
+
+The VPS already has DNS and a Let's Encrypt certificate for `bp.voxinnova.com`. Before deploying, set `VOXINNOVA_TRUSTED_WEB_PROXY` in the private VPS `.env` to the network address of the host Apache as seen by the web container. On this VPS it was verified as `172.18.0.1`. If the Compose network is recreated, verify the address before using the new gateway.
+
+After deployment, publish the hostname from the current release on the VPS as root:
+
+```sh
+state=/home/voxdeploy/.voxinnova-preview
+bash "$state/releases/$(cat "$state/current")/publish-fqdn.sh"
+```
+
+The script backs up the previous HTTPS host, installs the new one, and checks both the HTTPS homepage and the legacy dashboard path. It restores the previous host if a check fails. Verify the dashboard login in a browser after it succeeds. To roll back later, disable `bp.voxinnova.com.conf`, restore `000-default-le-ssl.conf` from the printed backup directory, and reload Apache after checking its configuration.
+
+The public hostname switches the web dashboard. The Asterisk process, billing scripts, database, and scheduled jobs are managed separately.
 
 Every deployment stages `host-billing.tar.gz` alongside the release's Compose file in `~/.voxinnova-preview/releases/<release-id>/`. It comes from the same image digest as the web app. It contains the AGI and cron scripts and their PHP dependencies. During cutover, install the bundle at the host billing path with the VPS's Asterisk and database configuration. Several scripts still reference `/var/www/html/mbilling`, so preserve that path when activating the bundle.
 
