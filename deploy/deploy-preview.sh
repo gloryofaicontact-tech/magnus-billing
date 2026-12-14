@@ -19,9 +19,14 @@ fi
 
 start_release() {
     local directory=$1
+    local -a compose_files=(-f "$directory/compose.yml")
+    if [[ -f "$state/database-volume.yml" ]]; then
+        compose_files+=(-f "$state/database-volume.yml")
+    fi
+
     VOXINNOVA_IMAGE=$(<"$directory/image") \
     VOXINNOVA_SCHEMA_FILE="$state/database.sql" \
-        docker compose --env-file "$state/.env" -f "$directory/compose.yml" up -d --wait --wait-timeout 180
+        docker compose --env-file "$state/.env" "${compose_files[@]}" up -d --wait --wait-timeout 180
 }
 
 docker pull "$image"
