@@ -569,7 +569,7 @@ class CalcAgi
         return $cost_customer;
     }
 
-    public function sendCall($agi, $destination, &$MAGNUS, $typecall = 0)
+    public function sendCall($agi, $destination, &$MAGNUS, $typecall = 0, $outboundCallerId = null)
     {
         if (substr("$destination", 0, 4) == 1111) /*Retira o techprefix de numeros portados*/ {
             $destination = str_replace(substr($destination, 0, 7), "", $destination);
@@ -695,17 +695,21 @@ class CalcAgi
                 continue;
             }
 
-            if (strncmp($MAGNUS->CallerID, $modelTrunk->cid_remove, strlen($modelTrunk->cid_remove)) == 0) {
-                $MAGNUS->CallerID = substr($MAGNUS->CallerID, strlen($modelTrunk->cid_remove));
+            $presentedCallerId = $outboundCallerId ?? $MAGNUS->CallerID;
+            if (strncmp($presentedCallerId, $modelTrunk->cid_remove, strlen($modelTrunk->cid_remove)) == 0) {
+                $presentedCallerId = substr($presentedCallerId, strlen($modelTrunk->cid_remove));
             }
 
             if (strlen($modelTrunk->cid_add)) {
-                $MAGNUS->CallerID = $modelTrunk->cid_add . $MAGNUS->CallerID;
+                $presentedCallerId = $modelTrunk->cid_add . $presentedCallerId;
             }
 
-            $agi->verbose($MAGNUS->CallerID, 5);
+            if ($outboundCallerId === null) {
+                $MAGNUS->CallerID = $presentedCallerId;
+            }
+            $agi->verbose($presentedCallerId, 5);
 
-            $agi->set_variable("CALLERID(num)", $MAGNUS->CallerID);
+            $agi->set_variable("CALLERID(num)", $presentedCallerId);
 
             if (file_exists(dirname(__FILE__) . '/BeforesendCalltoTrunk.php')) {
                 $beforeSendResult = include dirname(__FILE__) . '/BeforesendCalltoTrunk.php';

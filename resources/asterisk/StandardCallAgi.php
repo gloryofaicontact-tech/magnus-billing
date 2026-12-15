@@ -12,6 +12,7 @@ class StandardCallAgi
 
         // CALL AUTHENTICATE AND WE HAVE ENOUGH CREDIT TO GO AHEAD
         if (AuthenticateAgi::authenticateUser($agi, $MAGNUS) == 1) {
+            $outboundCallerId = $this->getOutboundCallerId($MAGNUS->modelSip, $agi);
             for ($i = 0; $i < $MAGNUS->agiconfig['number_try']; $i++) {
                 // CREATE A DIFFERENT UNIQUEID FOR EACH TRY
                 if ($i > 0) {
@@ -31,7 +32,7 @@ class StandardCallAgi
 
                 if ($MAGNUS->checkNumber($agi, $CalcAgi, $i, true) == 1) {
                     // PERFORM THE CALL
-                    $result_callperf = $CalcAgi->sendCall($agi, $MAGNUS->destination, $MAGNUS);
+                    $result_callperf = $CalcAgi->sendCall($agi, $MAGNUS->destination, $MAGNUS, 0, $outboundCallerId);
 
                     // INSERT CDR  & UPDATE SYSTEM
                     $CalcAgi->updateSystem($MAGNUS, $agi);
@@ -48,5 +49,21 @@ class StandardCallAgi
             } //END FOR
         }
         $MAGNUS->hangup($agi);
+    }
+
+    private function getOutboundCallerId($sip, $agi)
+    {
+        $groupId = (int) ($sip->id_callerid_group ?? 0);
+        if ($groupId > 0) {
+            $sql = "SELECT outbound_numbers FROM pkg_callerid_group WHERE id = $groupId AND status = 1";
+            $numbers = preg_split('/\R/', (string) $agi->query($sql)->fetchColumn());
+            $numbers = array_values(preg_grep('/\A\+?[0-9]{1,15}\z/', $numbers));
+            if ($numbers) {
+                return $numbers[array_rand($numbers)];
+            }
+            $agi->verbose('Caller ID group ' . $groupId . ' has no active outbound numbers.', 1);
+        }
+
+        return isset($sip->callerid) && trim((string) $sip->callerid) !== '' ? $sip->callerid : null;
     }
 }

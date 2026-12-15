@@ -144,6 +144,9 @@ class Sip extends Model
         if ($this->techprefix == 0) {
             $this->techprefix = null;
         }
+        if ($this->hasAttribute('id_callerid_group') && $this->id_callerid_group === '') {
+            $this->id_callerid_group = null;
+        }
         if ($this->host == 'dynamic') {
             $this->insecure = 'no';
         } else {

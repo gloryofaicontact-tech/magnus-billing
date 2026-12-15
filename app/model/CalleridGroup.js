@@ -10,6 +10,9 @@ Ext.define('MBilling.model.CalleridGroup', {
         name: 'description',
         type: 'string'
     }, {
+        name: 'outbound_numbers',
+        type: 'string'
+    }, {
         name: 'status',
         type: 'int',
         defaultValue: 1

@@ -78,19 +78,27 @@ Ext.define('MBilling.view.sip.Form', {
                     minLength: 6
                 }, {
                     name: 'callerid',
-                    fieldLabel: t('CallerID'),
+                    fieldLabel: t('Default Outbound Caller ID'),
                     allowBlank: true
                 }, {
                     xtype: 'combobox',
                     name: 'id_callerid_group',
                     fieldLabel: t('Caller ID Group'),
+                    triggers: {
+                        clear: {
+                            cls: 'x-form-clear-trigger',
+                            handler: function(field) {
+                                field.setValue(null);
+                            }
+                        }
+                    },
                     store: 'CalleridGroup',
                     displayField: 'name',
                     valueField: 'id',
                     queryMode: 'remote',
                     typeAhead: true,
                     minChars: 1,
-                    forceSelection: false,
+                    forceSelection: true,
                     allowBlank: true
                 }, {
                     name: 'alias',

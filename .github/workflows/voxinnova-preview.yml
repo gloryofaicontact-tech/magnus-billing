@@ -64,6 +64,16 @@ jobs:
           }
           trap cleanup EXIT
           "${compose[@]}" up -d --wait --wait-timeout 180
+          "${compose[@]}" exec -T web php -r '
+            $db = new PDO("mysql:host=db;dbname=mbilling;charset=utf8mb4", "mbilling", getenv("VOXINNOVA_DB_PASSWORD"));
+            $db->query("SELECT outbound_numbers FROM pkg_callerid_group LIMIT 0");
+            $migration = $db->prepare("SELECT 1 FROM voxinnova_migration WHERE name = ?");
+            $migration->execute(["0003-outbound-callerid-group-numbers.sql"]);
+            if (!$migration->fetchColumn()) {
+                fwrite(STDERR, "Outbound Caller ID migration was not recorded.\n");
+                exit(1);
+            }
+          '
           base=http://127.0.0.1:8080
           curl -fsS "$base/" -o "$RUNNER_TEMP/vox-index.html"
           grep -Fq 'Voxinnova' "$RUNNER_TEMP/vox-index.html"

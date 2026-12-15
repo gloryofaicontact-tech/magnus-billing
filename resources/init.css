@@ -4271,6 +4271,14 @@ html[data-vox-appearance="dark"] :is(.x-tab-active, .x-tab-over, .x-menu-item-ac
     background: var(--vox-orange-tint) !important;
 }
 
+html[data-vox-appearance="dark"] .x-tab:is(.x-tab-active, .x-tab-over) .x-tab-inner {
+    color: var(--vox-orange-ink) !important;
+}
+
+html[data-vox-appearance="dark"] .x-tab.x-tab-active {
+    box-shadow: inset 0 -2px var(--vox-orange);
+}
+
 html[data-vox-appearance="dark"] :is(.x-grid-header-ct, .x-column-header, .x-grid-group-hd, .x-accordion-hd) {
     background: var(--vox-panel-heading) !important;
     border-color: var(--vox-divider) !important;

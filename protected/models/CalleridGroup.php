@@ -26,13 +26,20 @@ class CalleridGroup extends Model
             ['status', 'numerical', 'integerOnly' => true],
             ['name', 'length', 'max' => 100],
             ['description', 'length', 'max' => 255],
+            ['outbound_numbers', 'validateOutboundNumbers'],
         ];
     }
 
-    public function relations()
+    public function validateOutboundNumbers($attribute, $params)
     {
-        return [
-            'callerids' => [self::HAS_MANY, 'Callerid', 'id_callerid_group'],
-        ];
+        $numbers = preg_split('/\R/', trim((string) $this->$attribute), -1, PREG_SPLIT_NO_EMPTY);
+        $numbers = array_filter(array_map('trim', $numbers), 'strlen');
+        foreach ($numbers as $number) {
+            if (!preg_match('/\A\+?[0-9]{1,15}\z/', $number)) {
+                $this->addError($attribute, 'Enter one outbound number per line, using digits and an optional leading +.');
+                return;
+            }
+        }
+        $this->$attribute = implode("\n", array_unique($numbers));
     }
 }
