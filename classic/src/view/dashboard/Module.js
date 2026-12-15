@@ -7,6 +7,7 @@
 Ext.define('MBilling.view.dashboard.Module', {
     extend: 'Ext.panel.Panel',
     alias: 'widget.dashboardmodule',
+    cls: 'voxinnova-dashboard',
     autoShow: true,
     bodyPadding: 5,
     scrollable: 'y',
@@ -112,12 +113,14 @@ Ext.define('MBilling.view.dashboard.Module', {
                     }, {
                         field: 'answer',
                         label: t('Answered'),
-                        color: '#24658c'
+                        color: '#24658c',
+                        darkColor: '#74bcec'
                     }, {
                         field: 'cps',
                         label: t('CPS'),
                         axis: 'rate',
-                        color: '#22394b'
+                        color: '#22394b',
+                        darkColor: '#c3cdd8'
                     }],
                     tbar: [{
                         xtype: 'combobox',

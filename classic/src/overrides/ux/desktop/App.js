@@ -1,6 +1,6 @@
 Ext.define('Overrides.ux.desktop.App', {
     override: 'Ext.ux.desktop.App',
-    requires: ['Ext.container.Viewport', 'Ext.ux.desktop.Module'],
+    requires: ['Ext.container.Viewport', 'Ext.ux.desktop.Module', 'Ext.ux.button.Appearance', 'Ext.ux.menu.Appearance'],
     controller: 'main',
     textSettings: t('Settings'),
     textHelp: t('Help'),
@@ -73,10 +73,7 @@ Ext.define('Overrides.ux.desktop.App', {
                 arrowVisible: false,
                 menuAlign: 'tl-bl',
                 menu: [{
-                    text: t('Settings theme'),
-                    glyph: icons.cog,
-                    handler: 'openSettings',
-                    hidden: !App.user.isAdmin
+                    xtype: 'voxinnovaappearancemenu'
                 }, {
                     text: t('Change password'),
                     iconCls: 'icon-change-password',
@@ -667,10 +664,10 @@ Ext.define('Overrides.ux.desktop.App', {
                     handler: 'importLogo',
                     hidden: App.user.isCdmin
                 }, {
-                    text: t('Settings theme'),
-                    iconCls: 'icon-wallpaper',
-                    handler: 'openSettings',
-                    hidden: !App.user.isAdmin
+                    xtype: 'voxinnovaappearance',
+                    text: t('Dark mode'),
+                    width: '100%',
+                    height: 32
                 }, '-', {
                     text: me.textLogout,
                     glyph: icons.exit,

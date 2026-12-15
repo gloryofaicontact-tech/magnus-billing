@@ -315,11 +315,11 @@ Ext.define('Helper.Util', {
             fnName = t('id') + 'Money',
             format = Ext.util.Format.numberRenderer('0.000');
         if (value > 0) {
-            return '<span style="color:green;">' + App.user.currency + ' ' + format(value) + '</span>';
+            return '<span style="color:var(--vox-credit-positive, green);">' + App.user.currency + ' ' + format(value) + '</span>';
         } else if (value < 0) {
-            return '<span style="color:red;">' + App.user.currency + ' ' + format(value) + '</span>';
+            return '<span style="color:var(--vox-credit-negative, red);">' + App.user.currency + ' ' + format(value) + '</span>';
         } else if (value == 0) {
-            return '<span style="color:blue;">' + App.user.currency + ' ' + format(value) + '</span>';
+            return '<span style="color:var(--vox-credit-zero, blue);">' + App.user.currency + ' ' + format(value) + '</span>';
         }
     },
     formatMoneyDecimal4: function (value) {
@@ -327,11 +327,11 @@ Ext.define('Helper.Util', {
             fnName = t('id') + 'Money',
             format = Ext.util.Format.numberRenderer('0.' + App.user.decimalPrecision);
         if (value > 0) {
-            return '<span style="color:green;">' + App.user.currency + ' ' + format(value) + '</span>';
+            return '<span style="color:var(--vox-credit-positive, green);">' + App.user.currency + ' ' + format(value) + '</span>';
         } else if (value < 0) {
-            return '<span style="color:red;">' + App.user.currency + ' ' + format(value) + '</span>';
+            return '<span style="color:var(--vox-credit-negative, red);">' + App.user.currency + ' ' + format(value) + '</span>';
         } else if (value == 0) {
-            return '<span style="color:blue;">' + App.user.currency + ' ' + format(value) + '</span>';
+            return '<span style="color:var(--vox-credit-zero, blue);">' + App.user.currency + ' ' + format(value) + '</span>';
         }
     },
     formatMoneyDecimal2: function (value) {
@@ -339,11 +339,11 @@ Ext.define('Helper.Util', {
             fnName = t('id') + 'Money',
             format = Ext.util.Format.numberRenderer('0.00');
         if (value > 0) {
-            return '<span style="color:green;">' + App.user.currency + ' ' + format(value) + '</span>';
+            return '<span style="color:var(--vox-credit-positive, green);">' + App.user.currency + ' ' + format(value) + '</span>';
         } else if (value < 0) {
-            return '<span style="color:red;">' + App.user.currency + ' ' + format(value) + '</span>';
+            return '<span style="color:var(--vox-credit-negative, red);">' + App.user.currency + ' ' + format(value) + '</span>';
         } else if (value == 0) {
-            return '<span style="color:blue;">' + App.user.currency + ' ' + format(value) + '</span>';
+            return '<span style="color:var(--vox-credit-zero, blue);">' + App.user.currency + ' ' + format(value) + '</span>';
         }
     },
     formatUserType: function (value) {

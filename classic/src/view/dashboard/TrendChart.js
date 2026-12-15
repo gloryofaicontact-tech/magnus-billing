@@ -23,14 +23,13 @@ Ext.define('MBilling.view.dashboard.TrendChart', {
         var scales = {
             x: {
                 grid: {display: false},
-                ticks: {color: '#526579', maxTicksLimit: 6, maxRotation: 0}
+                ticks: {maxTicksLimit: 6, maxRotation: 0}
             },
             y: {
                 beginAtZero: true,
                 border: {display: false},
-                grid: {color: '#e8edf2'},
+                grid: {},
                 ticks: {
-                    color: '#526579',
                     maxTicksLimit: 5,
                     callback: function(value) {
                         return value + (me.unit ? ' ' + me.unit : '');
@@ -44,7 +43,7 @@ Ext.define('MBilling.view.dashboard.TrendChart', {
                 beginAtZero: true,
                 border: {display: false},
                 grid: {drawOnChartArea: false},
-                ticks: {color: '#526579', maxTicksLimit: 5},
+                ticks: {maxTicksLimit: 5},
                 title: {display: true, text: me.secondaryAxis}
             };
         }
@@ -77,16 +76,46 @@ Ext.define('MBilling.view.dashboard.TrendChart', {
                 plugins: {
                     legend: {
                         position: 'bottom',
-                        labels: {usePointStyle: true, boxWidth: 8, padding: 14, color: '#22394b'}
+                        labels: {usePointStyle: true, boxWidth: 8, padding: 14}
                     },
                     tooltip: {backgroundColor: '#22394b', padding: 10}
                 }
             }
         });
+        me.onAppearanceChange = me.syncAppearance.bind(me);
+        window.addEventListener('voxinnovaappearancechange', me.onAppearanceChange);
+        me.syncAppearance();
         if (me.pendingRecords) {
             me.setRecords(me.pendingRecords.records, me.pendingRecords.success);
             me.pendingRecords = null;
         }
+    },
+
+    syncAppearance: function() {
+        var chart = this.chartInstance,
+            options = chart.config.options,
+            scales = options.scales,
+            palette = window.getComputedStyle(document.documentElement),
+            ink = palette.getPropertyValue('--vox-navy').trim(),
+            muted = palette.getPropertyValue('--vox-muted').trim(),
+            dark = window.VoxinnovaAppearance.isDark();
+
+        Object.keys(scales).forEach(function(name) {
+            var scale = scales[name];
+            scale.ticks.color = muted;
+            if (scale.title) {
+                scale.title.color = muted;
+            }
+        });
+        scales.y.grid.color = palette.getPropertyValue('--vox-divider').trim();
+        options.plugins.legend.labels.color = ink;
+        Ext.Array.each(this.series, function(series, index) {
+            var dataset = chart.data.datasets[index],
+                color = dark && series.darkColor ? series.darkColor : series.color;
+            dataset.borderColor = color;
+            dataset.backgroundColor = series.fill || color;
+        });
+        chart.update('none');
     },
 
     setRecords: function(records, success) {
@@ -121,6 +150,7 @@ Ext.define('MBilling.view.dashboard.TrendChart', {
 
     onDestroy: function() {
         if (this.chartInstance) {
+            window.removeEventListener('voxinnovaappearancechange', this.onAppearanceChange);
             this.chartInstance.destroy();
         }
         this.callParent(arguments);

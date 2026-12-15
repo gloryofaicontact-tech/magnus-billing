@@ -48,11 +48,13 @@ Ext.define('MBilling.view.dashboard.Network', {
                 }, {
                     field: 'networkout',
                     label: t('Outbound'),
-                    color: '#24658c'
+                    color: '#24658c',
+                    darkColor: '#74bcec'
                 }]
             }]
         }, {
             cls: 'graph-analysis-left',
+            margin: '4 12 12',
             layout: {
                 type: 'hbox',
                 align: 'stretch'

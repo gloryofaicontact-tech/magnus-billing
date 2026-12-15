@@ -6,7 +6,7 @@
  */
 Ext.define('MBilling.view.main.Login', {
     extend: 'Ext.window.Window',
-    requires: ['MBilling.view.main.ForgetPassword', 'MBilling.view.main.Signup'],
+    requires: ['MBilling.view.main.ForgetPassword', 'MBilling.view.main.Signup', 'Ext.ux.button.Appearance'],
     xtype: 'login',
     controller: 'login',
     cls: 'voxinnova-login-window',
@@ -54,10 +54,19 @@ Ext.define('MBilling.view.main.Login', {
                 layout: {type: 'vbox', align: 'stretch'},
                 defaults: {margin: '5 0'},
                 items: [{
-                    xtype: 'component',
-                    cls: 'voxinnova-login-brand',
-                    html: '<img src="' + Ext.String.htmlEncode(loginLogo) + '" alt="' +
-                        Ext.String.htmlEncode(productName) + '">'
+                    xtype: 'container',
+                    cls: 'voxinnova-login-brand-row',
+                    layout: {type: 'hbox', align: 'middle'},
+                    items: [{
+                        xtype: 'component',
+                        cls: 'voxinnova-login-brand',
+                        flex: 1,
+                        minWidth: 0,
+                        html: '<span class="voxinnova-brand-mark"><img src="' + Ext.String.htmlEncode(loginLogo) + '" alt="' +
+                            Ext.String.htmlEncode(productName) + '"></span>'
+                    }, {
+                        xtype: 'voxinnovaappearance'
+                    }]
                 }, {
                     xtype: 'label',
                     cls: 'voxinnova-login-heading',

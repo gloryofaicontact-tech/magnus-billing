@@ -9,6 +9,41 @@
     <title>
         Voxinnova
     </title>
+    <script>
+        (function () {
+            var root = document.documentElement,
+                key = 'voxinnova.appearance',
+                mode;
+
+            try {
+                mode = localStorage.getItem(key);
+            } catch (error) {
+                // The current page can still change appearance without storage.
+            }
+
+            root.dataset.voxAppearance = mode === 'dark' ? 'dark' : 'light';
+
+            window.VoxinnovaAppearance = {
+                isDark: function () {
+                    return root.dataset.voxAppearance === 'dark';
+                },
+                setDark: function (dark) {
+                    var next = dark ? 'dark' : 'light';
+                    if (next === root.dataset.voxAppearance) {
+                        return;
+                    }
+
+                    root.dataset.voxAppearance = next;
+                    try {
+                        localStorage.setItem(key, next);
+                    } catch (error) {
+                        // Keep the selected appearance for the current page.
+                    }
+                    window.dispatchEvent(new Event('voxinnovaappearancechange'));
+                }
+            };
+        }());
+    </script>
     <script src="index.php">
     </script>
     <script src="locale.js">
@@ -32,7 +67,9 @@
 <body>
 <div id="loading-mask" class="voxinnova-loading-backdrop"></div>
 <div id="loading" class="voxinnova-loader" role="status">
-    <img id="loading-logo" src="resources/images/voxinnova-logo.png" alt="Voxinnova" />
+    <span class="voxinnova-brand-mark">
+        <img id="loading-logo" src="resources/images/voxinnova-logo.png" alt="Voxinnova" />
+    </span>
     <span class="voxinnova-loader-track" aria-hidden="true"></span>
     <span id="loading-msg">Starting…</span>
 </div>

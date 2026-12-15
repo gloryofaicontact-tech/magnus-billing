@@ -21,6 +21,7 @@
 Ext.define('MBilling.view.main.Main', {
     extend: 'Ext.container.Viewport',
     alias: 'widget.main',
+    requires: ['Ext.ux.menu.Appearance'],
     layout: 'border',
     controller: 'main',
     cls: 'voxinnova-shell',
@@ -57,9 +58,12 @@ Ext.define('MBilling.view.main.Main', {
                     hidden: !compact,
                     handler: 'toggleNavigationMenu'
                 }, {
-                    xtype: 'image',
+                    xtype: 'component',
                     reference: 'workspaceLogo',
-                    src: window.logo,
+                    cls: 'voxinnova-workspace-logo',
+                    html: '<span class="voxinnova-brand-mark"><img src="' +
+                        Ext.String.htmlEncode(window.logo || 'resources/images/voxinnova-logo.png') +
+                        '" alt="' + Ext.String.htmlEncode(window.agentTitle || 'Voxinnova') + '"></span>',
                     width: compact ? 104 : 152,
                     height: 40
                 }, {
@@ -101,10 +105,7 @@ Ext.define('MBilling.view.main.Main', {
                         handler: 'importLoginBackground',
                         hidden: !App.user.isAdmin || window.isTablet || window.isTablets
                     }, {
-                        text: t('Theme settings'),
-                        glyph: icons.cog,
-                        handler: 'openSettings',
-                        hidden: !App.user.isAdmin || window.isTablet || window.isTablets
+                        xtype: 'voxinnovaappearancemenu'
                     }, {
                         text: t('About'),
                         glyph: icons.info,

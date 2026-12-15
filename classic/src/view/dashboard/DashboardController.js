@@ -111,29 +111,34 @@ Ext.define('MBilling.view.dashboard.DashboardController', {
         }
     },
     onUpdateDashboardNetWork: function(record) {
-        var me = this;
-        //cpu
-        me.lookupReference('cpuMediaUso').update('<span class="x-fa fa-hdd-o "> &nbsp;' + t('CPU actual usage') + ': ' + record[0].data.cpuPercent + '% </span> &nbsp;&nbsp;&nbsp;&nbsp;<span class="x-fa fa-hdd-o" style="text-align: right;"> ' + t('Load Average') + ': ' + record[0].data.cpuMediaUso + '%</span>');
-        me.lookupReference('cpuPercent').setValue(record[0].data.cpuPercent / 100);
-        if (record[0].data.disk_perc > 90) {
-            me.lookupReference('diskFree').update('<span class="x-fa fa-server"><font color=red>&nbsp; <b>Disk Avail ' + record[0].data.disk_free + 'G. ' + record[0].data.disk_perc + '% USED</b></font></span>');
-        } else {
-            me.lookupReference('diskFree').update('<span class="x-fa fa-server">&nbsp; Disk Avail ' + record[0].data.disk_free + 'G</span>');
-        }
-        me.lookupReference('diskPerc').setValue(record[0].data.disk_perc / 100);
-        //memory
-        me.lookupReference('memTotal').update(record[0].data.memTotal + '&nbsp;GB ');
-        me.lookupReference('memUsed').update(record[0].data.memUsed + '&nbsp;GB ');
-        me.lookupReference('uptime').update(record[0].data.uptime);
-        //
-        imageContainerHeight = me.lookupReference('totalusersdiv').height;
-        userstpl = '<div class="weather-image-container" style="height: ' + imageContainerHeight + 'px;"><img src="resources/images/icons/users-icon.png" style="height: ' + imageContainerHeight * 0.6 + 'px;" alt="' + t('Active users') + '"/></div>' + '<div class="weather-details-container">' + '<div>' + record[0].data.totalActiveUsers + '</div>' + '<div>' + t('Active users') + '</div>' + '</div>'
-        me.lookupReference('totalusersdiv').update(userstpl);
-        userstpl = '<div class="weather-image-container" style="height: ' + imageContainerHeight + 'px;"><img src="resources/images/icons/profit-icon.png" style="height: ' + imageContainerHeight * 0.6 + 'px;" alt="' + t('Month profit') + '"/></div>' + '<div class="weather-details-container">' + ' <div>' + App.user.currency + ' ' + record[0].data.monthprofit + '</div>' + '<div>' + t('Month profit') + '</div>' + '</div>'
-        me.lookupReference('monthprofitdiv').update(userstpl);
-        userstpl = '<div class="weather-image-container" style="height: ' + imageContainerHeight + 'px;"><img src="resources/images/icons/calls-icon.png" style="height: ' + imageContainerHeight * 0.6 + 'px;" alt="' + t('Today peak') + '"/></div>' + '<div class="weather-details-container">' + ' <div>' + ' ' + record[0].data.maximumcc + '</div>' + '<div>' + t('Today peak') + '</div>' + '</div>'
-        me.lookupReference('maximumcc').update(userstpl);
-        userstpl = '<div class="weather-image-container" style="height: ' + imageContainerHeight + 'px;"><img src="resources/images/icons/profit-icon.png" style="height: ' + imageContainerHeight * 0.6 + 'px;" alt="' + t('Month refill') + '"/></div>' + '<div class="weather-details-container">' + ' <div>' + App.user.currency + ' ' + record[0].data.monthRefill + '</div>' + '<div>' + t('Month refill') + '</div>' + '</div>'
-        me.lookupReference('totalrefill').update(userstpl);
+        var me = this,
+            data = record[0].data,
+            diskAvailable = Ext.isEmpty(data.disk_free) ? '&mdash;' : Ext.String.htmlEncode(String(data.disk_free)) + '&nbsp;GB',
+            memoryTotal = Ext.isEmpty(data.memTotal) ? '&mdash;' : Ext.String.htmlEncode(String(data.memTotal)) + '&nbsp;GB',
+            diskUsage = Number(data.disk_perc) || 0;
+
+        me.lookupReference('cpuMediaUso').update('<span class="x-fa fa-hdd-o "> &nbsp;' + t('CPU actual usage') + ': ' + data.cpuPercent + '% </span> &nbsp;&nbsp;&nbsp;&nbsp;<span class="x-fa fa-hdd-o" style="text-align: right;"> ' + t('Load Average') + ': ' + data.cpuMediaUso + '%</span>');
+        me.lookupReference('cpuPercent').setValue(data.cpuPercent / 100);
+        me.lookupReference('diskFree').update('<span class="x-fa fa-server" aria-hidden="true"></span> ' + t('Disk Avail') + ' ' + diskAvailable +
+            (diskUsage > 90 ? ' <strong class="voxinnova-hardware-warning">' + diskUsage + '% ' + t('Used') + '</strong>' : ''));
+        me.lookupReference('diskPerc').setValue(diskUsage / 100);
+        me.lookupReference('memTotal').update(memoryTotal);
+        me.lookupReference('memUsed').update(data.memUsed + '&nbsp;GB');
+        me.lookupReference('uptime').update(data.uptime || '&mdash;');
+        me.renderMetric('totalusersdiv', 'fa-users', data.totalActiveUsers, t('Active users'));
+        me.renderMetric('maximumcc', 'fa-phone', data.maximumcc, t('Today peak'));
+        me.renderMetric('monthprofitdiv', 'fa-line-chart', App.user.currency + ' ' + data.monthprofit, t('Month profit'));
+        me.renderMetric('totalrefill', 'fa-credit-card', App.user.currency + ' ' + data.monthRefill, t('Month refill'));
+    },
+    renderMetric: function(reference, icon, value, label) {
+        this.lookupReference(reference).update(
+            '<div class="voxinnova-metric">' +
+                '<span class="voxinnova-metric-icon x-fa ' + icon + '" aria-hidden="true"></span>' +
+                '<div class="voxinnova-metric-details">' +
+                    '<div class="voxinnova-metric-label">' + Ext.String.htmlEncode(label) + '</div>' +
+                    '<div class="voxinnova-metric-value">' + Ext.String.htmlEncode(String(value)) + '</div>' +
+                '</div>' +
+            '</div>'
+        );
     }
 });

@@ -429,6 +429,14 @@ class AuthenticationController extends Controller
             $logo = file_exists('resources/images/logo_custom.png') ? 'resources/images/logo_custom.png' : 'resources/images/voxinnova-logo.png';
         }
 
+        // The bundled global custom logo is a copy of the default brand asset.
+        $defaultLogo = 'resources/images/voxinnova-logo.png';
+        if ($logo === 'resources/images/logo_custom.png' && is_file($defaultLogo)
+            && filesize($logo) === filesize($defaultLogo)
+            && hash_file('sha256', $logo) === hash_file('sha256', $defaultLogo)) {
+            $logo = $defaultLogo;
+        }
+
         echo json_encode([
             'id'                       => $id_user,
             'id_agent'                 => $id_agent,
