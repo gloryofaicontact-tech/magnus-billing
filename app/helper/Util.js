@@ -550,36 +550,32 @@ Ext.define('Helper.Util', {
         return '<span style="color:' + color + '">' + value + '</span>';
     },
     formatBooleanActive: function (value) {
-        var me = Helper.Util,
-            color = value == 0 ? 'red' : value == 1 ? 'green' : value == 2 ? 'blue' : value == 3 ? 'green' : value == 4 ? 'red' : value == 5 ? 'orange' : '#FFCC00';
-        value = value == 0 ? t('Inactive') : value == 1 ? t('Active') : value == 2 ? t('Pending') : value == 3 ? t('Sent') : value == 4 ? t('Blocked') : value == 5 ? t('AMD') : t('Pending');
-        return '<span style="color:' + color + '">' + value + '</span>';
+        var states = [
+                ['Inactive', 'neutral'],
+                ['Active', 'success'],
+                ['Pending', 'attention'],
+                ['Sent', 'success'],
+                ['Blocked', 'danger'],
+                ['AMD', 'attention']
+            ],
+            status = states[value == null ? -1 : Number(value)] || states[2];
+        return Helper.Util.formatGridStatus(status[0], status[1]);
     },
     formatUserStatus: function (value) {
-        var me = Helper.Util;
-        switch (value) {
-            case 0:
-                color = 'red';
-                value = t('Inactive');
-                break;
-            case 1:
-                color = 'green';
-                value = t('Active');
-                break;
-            case 2:
-                color = 'blue';
-                value = t('Pending');
-                break;
-            case 3:
-                color = '#FFCC00';
-                value = t('Blocked In');
-                break;
-            case 4:
-                color = 'pink';
-                value = t('Blocked In Out');
-                break;
-        }
-        return '<span style="color:' + color + '">' + value + '</span>';
+        var states = [
+                ['Inactive', 'neutral'],
+                ['Active', 'success'],
+                ['Pending', 'attention'],
+                ['Blocked In', 'attention'],
+                ['Blocked In Out', 'danger']
+            ],
+            status = states[value == null ? -1 : Number(value)];
+        return status ? Helper.Util.formatGridStatus(status[0], status[1]) :
+            Ext.String.htmlEncode(value == null ? '' : String(value));
+    },
+    formatGridStatus: function (label, tone) {
+        return '<span class="voxinnova-grid-status voxinnova-grid-status-' + tone + '">' +
+            Ext.String.htmlEncode(t(label)) + '</span>';
     },
     formatBooleanSms: function (value) {
         var me = Helper.Util,
