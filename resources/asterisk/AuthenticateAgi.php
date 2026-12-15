@@ -566,6 +566,18 @@ class AuthenticateAgi
 
         $MAGNUS->sip_id_trunk_group = $MAGNUS->modelSip->id_trunk_group;
 
+        if (!empty($MAGNUS->modelSip->id_callerid_group)) {
+            $sql = "SELECT cid FROM pkg_callerid WHERE id_callerid_group = " . (int) $MAGNUS->modelSip->id_callerid_group . " AND activated = 1";
+            $agi->verbose($sql, 25);
+            $groupCallerIds = $agi->query($sql)->fetchAll(PDO::FETCH_COLUMN);
+            if (!empty($groupCallerIds)) {
+                $randomCid = $groupCallerIds[array_rand($groupCallerIds)];
+                $MAGNUS->CallerID = $randomCid;
+                $agi->set_callerid($randomCid);
+                $agi->verbose('Selected random CallerID from group: ' . $randomCid, 15);
+            }
+        }
+
         if ($MAGNUS->voicemail != 1) {
             $MAGNUS->voicemail = isset($MAGNUS->modelSip->id) ? $MAGNUS->modelSip->voicemail : false;
         }
