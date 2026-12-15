@@ -54,7 +54,7 @@ class Callerid extends Model
     {
         return [
             ['cid, id_user', 'required'],
-            ['id_user', 'numerical', 'integerOnly' => true],
+            ['id_user, id_callerid_group', 'numerical', 'integerOnly' => true],
             ['cid, name', 'length', 'max' => 100],
             ['description', 'length', 'max' => 500],
             ['activated', 'length', 'max' => 1],
@@ -67,7 +67,8 @@ class Callerid extends Model
     public function relations()
     {
         return [
-            'idUser' => [self::BELONGS_TO, 'User', 'id_user'],
+            'idUser'          => [self::BELONGS_TO, 'User', 'id_user'],
+            'idCalleridGroup' => [self::BELONGS_TO, 'CalleridGroup', 'id_callerid_group'],
         ];
     }
 }

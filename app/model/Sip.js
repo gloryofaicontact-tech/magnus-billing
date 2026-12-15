@@ -45,6 +45,13 @@ Ext.define('MBilling.model.Sip', {
         name: 'callerid',
         type: 'string'
     }, {
+        name: 'id_callerid_group',
+        type: 'int'
+    }, {
+        name: 'idCalleridGroupname',
+        type: 'string',
+        persist: false
+    }, {
         name: 'directmedia',
         type: 'string'
     }, {
