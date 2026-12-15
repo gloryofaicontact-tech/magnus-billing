@@ -1,6 +1,6 @@
 Ext.define('MBilling.view.calleridGroup.Form', {
     extend: 'Ext.ux.form.Panel',
-    alias: 'widget.calleridgroupform',
+    alias: 'widget.calleridGroupform',
     initComponent: function () {
         var me = this;
 

@@ -1,6 +1,6 @@
 Ext.define('MBilling.view.calleridGroup.List', {
     extend: 'Ext.ux.grid.Panel',
-    alias: 'widget.calleridgrouplist',
+    alias: 'widget.calleridGrouplist',
     store: 'CalleridGroup',
     initComponent: function () {
         var me = this;
