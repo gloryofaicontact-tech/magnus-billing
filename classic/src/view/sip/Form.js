@@ -460,6 +460,24 @@ Ext.define('MBilling.view.sip.Form', {
                     hidden: !App.user.isAdmin
                 }]
             }, {
+                title: t('QR Setup'),
+                itemId: 'sipQrSetup',
+                bodyPadding: 12,
+                scrollable: 'y',
+                hidden: !App.user.isAdmin && !App.user.isAgent,
+                listeners: {
+                    deactivate: function (tab) { tab.down('#sipQrResult').update(''); }
+                },
+                items: [{
+                    xtype: 'button',
+                    text: t('Generate setup QR'),
+                    handler: function (button) { me.generateSetupQr(button); }
+                }, {
+                    xtype: 'component',
+                    itemId: 'sipQrResult',
+                    margin: '12 0 0'
+                }]
+            }, {
                 title: t('Endpoint Details'),
                 itemId: 'sipshowpeer',
                 bodyPadding: 10,
@@ -491,5 +509,52 @@ Ext.define('MBilling.view.sip.Form', {
             }]
         }];
         me.callParent(arguments);
+        me.mon(me.getForm().findField('defaultuser'), 'change', function () {
+            me.down('#sipQrResult').update('');
+        });
+    },
+
+    loadRecord: function (record) {
+        this.down('#sipQrResult').update('');
+        return this.callParent(arguments);
+    },
+
+    generateSetupQr: function (button) {
+        var me = this,
+            record = me.getForm().getRecord(),
+            id = me.idRecord,
+            tab = button.up('panel'),
+            result = tab.down('#sipQrResult');
+        if (!id || !record) {
+            result.update(Ext.String.htmlEncode(t('Save this SIP account first.')));
+            return;
+        }
+
+        result.update('');
+        button.disable();
+        Ext.Ajax.request({
+            url: 'index.php/sip/generateSetupQr',
+            method: 'POST',
+            params: {id: id},
+            callback: function (options, success, response) {
+                if (button.destroyed) {
+                    return;
+                }
+                button.enable();
+                if (me.idRecord !== id || me.getForm().getRecord() !== record || !tab.isVisible(true)) {
+                    return;
+                }
+                var data = success && Ext.decode(response.responseText, true),
+                    encode = Ext.String.htmlEncode;
+                if (!data || !data.success || !/^data:image\/svg\+xml;base64,[A-Za-z0-9+/=]+$/.test(data.qr)) {
+                    result.update(encode(data && data.message || t('Unable to generate setup QR.')));
+                    return;
+                }
+                result.update('<p>' + encode(data.extension + ' · ' + data.server + ':' + data.port + ' (' + data.transport.toUpperCase() + ')') +
+                    '</p><img width="240" height="240" style="max-width:100%;height:auto;background:#fff" alt="' +
+                    encode(t('SIP setup QR code')) + '" src="' + encode(data.qr) + '"><p>' +
+                    encode(t('Single-use code. Expires in 5 minutes.')) + '</p>');
+            }
+        });
     }
 });

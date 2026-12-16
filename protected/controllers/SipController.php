@@ -464,6 +464,27 @@ class SipController extends Controller
         ]);
     }
 
+    public function actionGenerateSetupQr()
+    {
+        header('Cache-Control: no-store');
+        header('Content-Type: application/json; charset=UTF-8');
+        $request = Yii::app()->request;
+        if (!$request->getIsPostRequest() || !$request->getIsSecureConnection()) {
+            throw new CHttpException(403, 'Secure POST required.');
+        }
+        $sip = Sip::model()->findByPk((int) $request->getPost('id'));
+        $owner = $sip ? $this->findAuthorizedBulkSipUser($sip->id_user) : null;
+        if (!$owner) {
+            throw new CHttpException(404, 'SIP account not found.');
+        }
+        if ((int) $owner->active !== 1 || (int) $sip->status !== 1 || $sip->host !== 'dynamic' || (string) $sip->secret === '') {
+            echo CJSON::encode(['success' => false, 'message' => Yii::t('zii', 'Select an active SIP account that supports registration.')]);
+            return;
+        }
+        echo CJSON::encode(['success' => true, 'qr' => SipProvisioning::issue($sip->id), 'extension' => $sip->name]
+            + SipProvisioning::settings());
+    }
+
     protected function findAuthorizedBulkSipUser($idUser)
     {
         $condition = 't.id = :bulkSipUserId';

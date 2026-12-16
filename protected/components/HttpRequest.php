@@ -9,6 +9,10 @@ class HttpRequest extends CHttpRequest
 
         $file = Yii::getPathOfAlias('application.config') . '/noCsrfValidation.php';
         $route = $this->getPathInfo();
+        if ($this->getIsPostRequest() && strcasecmp(trim($route, '/'), 'sipProvisioning/redeem') === 0) {
+            // Native clients redeem the single-use token without a browser session.
+            return;
+        }
         $controller = strtolower(strtok($route, '/'));
         if (is_file($file)) {
             $noCsrf = require $file;
