@@ -71,6 +71,12 @@ Every deployment stages `host-billing.tar.gz` alongside the release's Compose fi
 
 The Voxinnova database listens on `127.0.0.1:3307` on the VPS for the host billing scripts. The web container still uses the Compose database service on port `3306`. When switching host billing, set `dbhost = 127.0.0.1` and `dbport = 3307` in the host billing database configuration. Keep the old server's database credentials available for rollback.
 
+### Enable AGI updates on the VPS
+
+Keep the legacy MagnusBilling updater disabled. As root, create the AGI release directory once with `install -d -m 755 -o voxdeploy -g voxdeploy /opt/voxinnova-agi`. The next CI/CD deployment extracts and lints the AGI files from the web image, checks for database port support and group selection, and publishes them at `/opt/voxinnova-agi/current` after the Compose services are healthy. A failed deployment keeps the prior active AGI target.
+
+After that deployment, confirm `/opt/voxinnova-agi/current/mbilling.php` exists and can be executed by `asterisk`. During a test window with no active calls, move the existing `/var/www/html/mbilling/resources/asterisk` directory to a backup and symlink that path to `/opt/voxinnova-agi/current`. Test an outbound call with a group assigned. The host database config and the dialplan path stay in their existing locations. Later releases switch the symlink target atomically.
+
 ### SIP setup QR
 
 Set `VOXINNOVA_SIP_SERVER`, `VOXINNOVA_SIP_PORT`, and `VOXINNOVA_SIP_TRANSPORT` in the deployment `.env` if the public SIP listener differs from `bp.voxinnova.com`, `5060`, and `udp`. QR generation requires the HTTPS dashboard.

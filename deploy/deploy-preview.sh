@@ -6,6 +6,7 @@ release_id=${1:?Release identifier required}
 image=${2:?Image digest required}
 state="$HOME/.voxinnova-preview"
 release="$state/releases/$release_id"
+host_agi=/opt/voxinnova-agi
 
 test -s "$state/.env"
 test -s "$release/compose.yml"
@@ -43,7 +44,32 @@ fi
 mv -- "$bundle" "$release/host-billing.tar.gz"
 printf '%s\n' "$image" > "$release/image"
 
-if start_release "$release"; then
+# The host opts in by creating this directory for the deployment account.
+agi_release=
+if [[ -d "$host_agi" ]]; then
+    agi_release=$(mktemp -d "$host_agi/release.XXXXXX")
+    tar --no-same-owner -xzf "$release/host-billing.tar.gz" -C "$agi_release" resources/asterisk
+    agi_source="$agi_release/resources/asterisk"
+    grep -Fq "['dbport']" "$agi_source/AGI.Class.php"
+    grep -Fq 'port=' "$agi_source/AGI.Class.php"
+    grep -Fq 'outbound_numbers' "$agi_source/StandardCallAgi.php"
+    grep -Fq '$outboundCallerId' "$agi_source/CalcAgi.php"
+    for php_file in "$agi_source"/*.php; do
+        php -l "$php_file" >/dev/null
+    done
+    chmod -R a+rX "$agi_release"
+    chmod 755 "$agi_release"
+    test -x "$agi_source/mbilling.php"
+    ln -s "$agi_source" "$agi_release/current.next"
+fi
+
+activate_agi() {
+    if [[ -n "$agi_release" ]]; then
+        mv -Tf -- "$agi_release/current.next" "$host_agi/current" || return 1
+    fi
+}
+
+if start_release "$release" && activate_agi; then
     printf '%s\n' "$release_id" > "$state/current.next"
     mv "$state/current.next" "$state/current"
 else
