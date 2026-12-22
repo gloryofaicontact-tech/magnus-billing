@@ -120,10 +120,20 @@ jobs:
           candidate="$package:$GITHUB_SHA"
           printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker tag voxinnova:ci "$candidate"
-          docker push "$candidate"
-          image=$(docker image inspect "$candidate" --format '{{range .RepoDigests}}{{println .}}{{end}}' |
-            awk -v prefix="$package@sha256:" 'index($0, prefix) == 1 && !found {print; found=1}')
-          test -n "$image"
+          # Publish the tested runner platform and pin the digest GHCR accepted.
+          set -o pipefail
+          for attempt in 1 2 3; do
+            if docker push --platform linux/amd64 "$candidate" 2>&1 | tee "$RUNNER_TEMP/push.log"; then
+              break
+            fi
+            if (( attempt == 3 )) || ! grep -qi 'unknown blob' "$RUNNER_TEMP/push.log"; then
+              exit 1
+            fi
+            sleep $((attempt * 15))
+          done
+          digest=$(sed -n 's/.*digest: \(sha256:[0-9a-f]\{64\}\).*/\1/p' "$RUNNER_TEMP/push.log" | tail -1)
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          image="$package@$digest"
           printf 'image=%s\n' "$image" >> "$GITHUB_OUTPUT"
 
   deploy:
