@@ -40,7 +40,9 @@ Ext.define('MBilling.model.Diddestination', {
         type: 'int'
     }, {
         name: 'id_ia_agent',
-        type: 'int'
+        type: 'int',
+        allowNull: true,
+        defaultValue: null
     }, {
         name: 'idIaAgentname',
         type: 'string'

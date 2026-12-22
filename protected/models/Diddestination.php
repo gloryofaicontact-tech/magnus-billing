@@ -80,6 +80,11 @@ class Diddestination extends Model
 
     public function beforeSave()
     {
+        // Only AI routes reference an agent. Older clients send 0 for a hidden lookup.
+        if ((int) $this->voip_call !== 12) {
+            $this->id_ia_agent = null;
+        }
+
         if ($this->getIsNewRecord()) {
             $this->creationdate = date('Y-m-d H:i:s');
         }
