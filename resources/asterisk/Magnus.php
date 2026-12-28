@@ -79,6 +79,8 @@ class Magnus
     public $prefixclause;
     public $is_callingcard     = false;
     public $sip_id_trunk_group = 0;
+    public $tariffContext;
+    public $authorizedOrigin;
     public $modelRateAgent;
 
     public function __construct()
@@ -334,6 +336,8 @@ class Magnus
             'planSource' => $this->planTechPrefix !== '' ? 'plan_techprefix' : 'user',
             'planTechPrefix' => $this->planTechPrefix,
             'rate' => $CalcAgi->tariffObj[0]['id_rate'],
+            'ruleId' => $CalcAgi->tariffObj[0]['id_rule'] ?? null,
+            'priceSource' => $CalcAgi->tariffObj[0]['price_source'] ?? 'plan',
             'prefix' => $CalcAgi->tariffObj[0]['dialprefix'],
             'rateInitial' => $offer ? 0 : $CalcAgi->tariffObj[0]['rateinitial'],
             'nominalRate' => $CalcAgi->tariffObj[0]['rateinitial'],

@@ -105,6 +105,7 @@ class AuthenticateAgi
                 $MAGNUS->sip_account = $modelSip->name;
 
                 AuthenticateAgi::setMagnusAttrubutes($MAGNUS, $agi, $modelUser, $modelSip, 'callerid');
+                $MAGNUS->authorizedOrigin = $modelCallerid->cid;
 
                 $agi->verboseEvent('Authentication', 'AUTH_BY_CALLERID', 'Authenticated using an authorized CallerID.', 3, [
                     'callerid' => $MAGNUS->CallerID,

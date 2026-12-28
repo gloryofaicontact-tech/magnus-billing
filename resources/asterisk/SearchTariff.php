@@ -18,6 +18,8 @@
  * Magnusbilling.com <info@magnusbilling.com>
  *
  */
+require_once __DIR__ . '/TariffContext.php';
+
 class SearchTariff
 {
 
@@ -28,14 +30,11 @@ class SearchTariff
             include dirname(__FILE__) . '/beforeSearchTariff.php';
         }
 
-        $max_len_prefix       = strlen($MAGNUS->destination);
-        $MAGNUS->prefixclause = '(';
-        while ($max_len_prefix >= 1) {
-            $MAGNUS->prefixclause .= "prefix='" . substr($MAGNUS->destination, 0, $max_len_prefix) . "' OR ";
-            $max_len_prefix--;
+        $prefixes = [];
+        for ($i = min(18, strlen($MAGNUS->destination)); $i > 0; --$i) {
+            $prefixes[] = $agi->quote(substr($MAGNUS->destination, 0, $i));
         }
-
-        $MAGNUS->prefixclause = substr($MAGNUS->prefixclause, 0, -3) . ")";
+        $MAGNUS->prefixclause = 'prefix IN (' . (implode(',', $prefixes) ?: 'NULL') . ')';
 
         $sql = "SELECT  pkg_plan.id AS id_plan, pkg_prefix.prefix AS dialprefix, " .
             "pkg_plan.name, pkg_rate.id_prefix, pkg_rate.id AS id_rate, minimal_time_charge, " .
@@ -49,6 +48,15 @@ class SearchTariff
             "ORDER BY LENGTH( prefix ) DESC LIMIT 1";
         $agi->verbose($sql, 25);
         $result = $agi->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+        if ($result) {
+            $result[0]['price_source'] = 'plan';
+        }
+        if (isset($MAGNUS->tariffContext)) {
+            $rule = $MAGNUS->tariffContext->bestRule($agi, $MAGNUS->id_plan, $MAGNUS->prefixclause);
+            if ($rule && (!$result || strlen($rule['dialprefix']) >= strlen($result[0]['dialprefix']))) {
+                $result = [$rule];
+            }
+        }
 
         if (! is_array($result) || count($result) == 0) {
             $agi->verboseEvent('Rate', 'RATE_NOT_FOUND', 'No active rate matches the destination in the selected plan.', 1, [
@@ -80,6 +88,8 @@ class SearchTariff
 
         //change custom rate to user
         if (isset($modelUserRate->id)) {
+            $result[0]['price_source'] = 'user';
+            $result[0]['id_user_rate'] = $modelUserRate->id;
             $result[0]['rateinitial']  = $modelUserRate->rateinitial;
             $result[0]['initblock']    = $modelUserRate->initblock;
             $result[0]['billingblock'] = $modelUserRate->billingblock;
@@ -93,10 +103,11 @@ class SearchTariff
             $result[0]['id_trunk_group'] = $MAGNUS->sip_id_trunk_group;
         }
 
-        $sql = 'SELECT name FROM pkg_trunk_group WHERE id = ' . (int) $result[0]['id_trunk_group'] . ' LIMIT 1';
+        $sql = 'SELECT name, type FROM pkg_trunk_group WHERE id = ' . (int) $result[0]['id_trunk_group'] . ' LIMIT 1';
         $agi->verbose($sql, 25);
         $modelTrunkGroup = $agi->query($sql)->fetch(PDO::FETCH_OBJ);
         $result[0]['trunk_group_name'] = isset($modelTrunkGroup->name) ? $modelTrunkGroup->name : '';
+        $result[0]['trunk_group_type'] = $modelTrunkGroup->type ?? $result[0]['trunk_group_type'];
 
         if (file_exists(dirname(__FILE__) . '/AfterSearchTariff.php')) {
             include dirname(__FILE__) . '/AfterSearchTariff.php';

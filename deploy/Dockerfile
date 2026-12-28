@@ -8,9 +8,9 @@ RUN apt-get update \
 
 COPY deploy/apache.conf /etc/apache2/conf-available/voxinnova.conf
 COPY .docker-dev/php.ini /usr/local/etc/php/conf.d/voxinnova.ini
-COPY deploy/entrypoint.sh deploy/migrate.php deploy/export-host-billing.sh /opt/voxinnova/
+COPY deploy/entrypoint.sh deploy/migrate.php deploy/simulate-rate.php deploy/export-host-billing.sh /opt/voxinnova/
 COPY deploy/migrations/ /opt/voxinnova/migrations/
-COPY index.php cron.php record.php icons.js robots.txt /var/www/html/
+COPY rate-rules.js index.php cron.php record.php icons.js robots.txt /var/www/html/
 COPY protected/ /var/www/html/protected/
 COPY yii/ /var/www/html/yii/
 COPY fpdf/ /var/www/html/fpdf/
@@ -27,6 +27,8 @@ RUN a2enconf voxinnova \
     && sed -i "s/define('YII_DEBUG', true)/define('YII_DEBUG', false)/" /var/www/html/index.php \
     && sed -i "s/Ext.repoDevMode = true;/Ext.repoDevMode = false;/; s/var theme = window.isTablet .* : window.theme;/var theme = 'blue-triton';/" /var/www/html/index.html \
     && grep -qF "var theme = 'blue-triton';" /var/www/html/index.html \
+    && grep -qF 'rate-rules.js' /var/www/html/index.html \
+    && test -s /var/www/html/rate-rules.js \
     && test -s /var/www/html/blue-triton/app.js \
     && test -s /var/www/html/blue-triton/resources/MBilling-all.css \
     && test -s /var/www/html/resources/images/login-page.png \

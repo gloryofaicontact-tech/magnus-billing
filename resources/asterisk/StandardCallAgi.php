@@ -11,8 +11,18 @@ class StandardCallAgi
         }
 
         // CALL AUTHENTICATE AND WE HAVE ENOUGH CREDIT TO GO AHEAD
+        $started = gmdate('Y-m-d H:i:s');
+        $MAGNUS->authorizedOrigin = null;
         if (AuthenticateAgi::authenticateUser($agi, $MAGNUS) == 1) {
             $outboundCallerId = $this->getOutboundCallerId($MAGNUS->modelSip, $agi);
+            // Never use an arbitrary SIP From header as a pricing credential.
+            $origin = $MAGNUS->authorizedOrigin;
+            if ($origin === null && isset($MAGNUS->modelSip->name)
+                && (string) $MAGNUS->modelSip->name === (string) $MAGNUS->sip_account
+                && (int) $MAGNUS->modelSip->id_user === (int) $MAGNUS->id_user) {
+                $origin = $MAGNUS->modelSip->name;
+            }
+            $MAGNUS->tariffContext = new TariffContext($origin, $outboundCallerId, $started);
             for ($i = 0; $i < $MAGNUS->agiconfig['number_try']; $i++) {
                 // CREATE A DIFFERENT UNIQUEID FOR EACH TRY
                 if ($i > 0) {

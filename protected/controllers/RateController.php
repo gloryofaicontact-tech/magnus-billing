@@ -23,6 +23,45 @@
 
 class RateController extends Controller
 {
+    public function actionPricing()
+    {
+        $session = Yii::app()->session;
+        if (!$session['isAdmin'] || (int) $session['id_user'] !== 1
+            || !Yii::app()->request->isPostRequest || !Yii::app()->request->isAjaxRequest) {
+            throw new CHttpException(403);
+        }
+        header('Content-Type: application/json');
+        header('Cache-Control: no-store');
+        try {
+            $input = json_decode(Yii::app()->request->getPost('pricing', ''), true);
+            $db = Yii::app()->db;
+            switch ($input['action'] ?? '') {
+                case 'list':
+                    $result = RateRuleEditor::listing($db->getPdoInstance(), $input['offset'] ?? 0);
+                    break;
+                case 'save':
+                    $result = RateRuleEditor::save($db->getPdoInstance(), $input);
+                    break;
+                case 'preview':
+                    require_once dirname(__DIR__, 2) . '/resources/asterisk/RatePreview.php';
+                    $pdo = new RatePreviewDatabase($db->connectionString, $db->username, $db->password,
+                        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+                    $result = previewTariff($pdo, $input);
+                    break;
+                default:
+                    throw new InvalidArgumentException('Unknown pricing action');
+            }
+            echo json_encode($result, JSON_THROW_ON_ERROR);
+        } catch (InvalidArgumentException $e) {
+            echo json_encode(['error' => $e->getMessage()]);
+        } catch (Throwable $e) {
+            Yii::log('Rate editor failure ' . $e->getCode(), 'error');
+            echo json_encode(['error' => $e->getCode() == 23000
+                ? 'Check for duplicate rules and valid plan and trunk group.'
+                : 'Pricing unavailable. Check the server log and migration 0005.']);
+        }
+    }
+
     public $attributeOrder = 't.id';
     public $extraValues    = [
         'idTrunkGroup' => 'name',

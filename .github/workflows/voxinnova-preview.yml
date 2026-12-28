@@ -77,6 +77,8 @@ jobs:
           base=http://127.0.0.1:8080
           curl -fsS "$base/" -o "$RUNNER_TEMP/vox-index.html"
           grep -Fq 'Voxinnova' "$RUNNER_TEMP/vox-index.html"
+          curl -fsS "$base/rate-rules.js" -o "$RUNNER_TEMP/rate-rules.js"
+          node --check "$RUNNER_TEMP/rate-rules.js"
           cookies="$RUNNER_TEMP/vox-cookies"
           curl -fsS -c "$cookies" "$base/index.php" -o "$RUNNER_TEMP/vox-bootstrap.js"
           csrf_name=$(sed -n 's/^window.CSRF_TOKEN_NAME = "\([^"]*\)";$/\1/p' "$RUNNER_TEMP/vox-bootstrap.js")
@@ -88,6 +90,9 @@ jobs:
             --data-urlencode "$csrf_name=$csrf_token" "$base/index.php/authentication/login" \
             -o "$RUNNER_TEMP/vox-login.json"
           jq -e '.success == "root"' "$RUNNER_TEMP/vox-login.json"
+          curl -fsS -b "$cookies" -H 'X-Requested-With: XMLHttpRequest' \
+            --data-urlencode 'pricing={"action":"list"}' --data-urlencode "$csrf_name=$csrf_token" \
+            "$base/index.php/rate/pricing" | jq -e '(.rows | type) == "array"'
           curl -fsS -b "$cookies" -H 'X-Requested-With: XMLHttpRequest' \
             "$base/index.php/authentication/check" -o "$RUNNER_TEMP/vox-session.json"
           jq -e '.success and (.menu | length > 0)' "$RUNNER_TEMP/vox-session.json"
