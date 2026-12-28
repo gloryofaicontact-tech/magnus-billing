@@ -9,6 +9,10 @@ class HttpRequest extends CHttpRequest
 
         $file = Yii::getPathOfAlias('application.config') . '/noCsrfValidation.php';
         $route = $this->getPathInfo();
+        // Server-to-server IPN. PaypalController verifies the raw body with PayPal.
+        if ($this->getIsPostRequest() && trim($route, '/') === 'paypal') {
+            return;
+        }
         if ($this->getIsPostRequest() && strcasecmp(trim($route, '/'), 'sipProvisioning/redeem') === 0) {
             // Native clients redeem the single-use token without a browser session.
             return;

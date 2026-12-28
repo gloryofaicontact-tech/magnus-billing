@@ -9,50 +9,26 @@ class PaypalController extends Controller
     public function actionIndex()
     {
 
-        /*$_POST = array(
-        'mc_gross' => '50.00',
-        'protection_eligibility' => 'Ineligible',
-        'payer_id' => 'WVJ3YK6545HDVC',
-        'tax' => '0.00',
-        'payment_date' => '15:01:54 Jan 18, 2013 PST',
-        'payment_status' => 'Completed',
-        'charset' => 'windows-1252',
-        'first_name' => 'Anibal',
-        'mc_fee' => '4.00',
-        'notify_version' => '3.7',
-        'custom' => '',
-        'payer_status' => 'verified',
-        'business' => 'financiero@magnussolution.com.com',
-        'quantity' => '1',
-        'verify_sign' => 'A9LC3Qajo-H2V8mPq4eIktRPDNMDNt.Rmhgxk0LTN6wGo2lI1cLs',
-        'payer_email' => 'amenezes@hotmail.com',
-        'txn_id' => '4Y190387AG109562T',
-        'payment_type' => 'instant',
-        'payer_business_name' => 'eCampus',
-        'last_name' => 'de Neto',
-        'receiver_email' => 'magnusadilsom@gmail.com',
-        'payment_fee' => '4.00',
-        'receiver_id' => 'HVUEC4FXXDVDB',
-        'txn_type' => 'web_accept',
-        'item_name' => 'user, 44767',
-        'mc_currency' => 'USD',
-        'item_number' => '1458545545-user-110',
-        'residence_country' => 'AR',
-        'handling_amount' => '0.00',
-        'transaction_subject' => 'user, 44767',
-        'payment_gross' => '50.00',
-        'shipping' => '0.00',
-        'ipn_track_id' => 'ed832d58e566b'
-        );*/
+        if (!Yii::app()->request->isPostRequest) {
+            header('Allow: POST');
+            http_response_code(405);
+            return;
+        }
+        if (stripos($_SERVER['CONTENT_TYPE'] ?? '', 'application/x-www-form-urlencoded') !== 0
+            || !isset($_POST['txn_id'], $_POST['payment_status'], $_POST['mc_gross'],
+                $_POST['mc_currency'], $_POST['item_number'])) {
+            http_response_code(400);
+            echo 'Invalid IPN';
+            return;
+        }
 
-        Yii::log(print_r($_POST, true), 'error');
-
-        $ipn      = new PaypalIPN();
+        $ipn = new PaypalIPN();
+        $ipn->usePHPCerts();
         $verified = $ipn->verifyIPN();
         if ($verified) {
             Yii::log('EPAYMENT PAYPAL: verification successful', 'info');
 
-            $modelMethodpay = Methodpay::model()->find("payment_method LIKE 'Paypal'");
+            $modelMethodpay = Methodpay::model()->find("payment_method = 'Paypal' AND id_user = 1 AND active = 1");
             if (!isset($modelMethodpay->id)) {
                 exit;
             }
@@ -63,24 +39,34 @@ class PaypalController extends Controller
                 return;
             }
 
-            // assign posted variables to local variables
-            $item_name        = $_POST['item_name'];
-            $payment_status   = $_POST['payment_status'];
-            $amount           = $modelMethodpay->fee == 1 ? $_POST['mc_gross'] - $_POST['mc_fee'] : $_POST['mc_gross'];
-            $payment_currency = $_POST['mc_currency'];
-            $txn_id           = $_POST['txn_id'];
-            $receiver_email   = $_POST['receiver_email'];
-            $payer_email      = $_POST['payer_email'];
-            $item_number      = $_POST['item_number'];
-            $description      = 'Paypal, Nro. de transaccion ' . $txn_id;
-            $date             = date('Ymd');
-
-            $identification = Util::getDataFromMethodPay($item_number);
-            if (!is_array($identification)) {
-                exit;
+            $currency = strtoupper($this->config['global']['base_currency']);
+            if (in_array($currency, ['U$S', 'U$', '$'], true)) {
+                $currency = 'USD';
+            } elseif ($currency === 'R$') {
+                $currency = 'BRL';
+            } elseif ($currency === 'AUD$') {
+                $currency = 'AUD';
+            } elseif ($currency === '€') {
+                $currency = 'EUR';
             }
-            $username = $identification['username'];
-            $id_user  = $identification['id_user'];
+            $gross = $_POST['mc_gross'];
+            $fee = $modelMethodpay->fee == 1 ? ($_POST['mc_fee'] ?? null) : 0;
+            if ($_POST['mc_currency'] !== $currency || !is_numeric($gross) || !is_numeric($fee)
+                || $fee < 0 || $gross <= $fee || $gross < $modelMethodpay->min
+                || ($modelMethodpay->max > 0 && $gross > $modelMethodpay->max)
+                || empty($_POST['txn_id'])) {
+                Yii::log('PayPal payment requires manual review: currency, amount or transaction ID.', 'error');
+                return;
+            }
+            $amount = $gross - $fee;
+            $txn_id = $_POST['txn_id'];
+            $item_number = $_POST['item_number'];
+            $description      = 'Paypal, Nro. de transaccion ' . $txn_id;
+            // BuyCredit sends timestamp-username-id. Usernames may contain hyphens.
+            if (!preg_match('/^[0-9]{14}-(.+)-([0-9]+)$/D', $item_number, $parts)) {
+                return;
+            }
+            [, $username, $id_user] = $parts;
 
             Yii::log('EPAYMENT PAYPAL: OK CONTINE TO ADD CREDIT', 'info');
 
@@ -88,7 +74,7 @@ class PaypalController extends Controller
                 Yii::log('PAYMENT VERIFIED', 'info');
                 $modelUser = User::model()->findByPk((int) $id_user);
 
-                if (isset($modelUser->id) && Refill::model()->countRefill($txn_id, $modelUser->id) == 0) {
+                if (isset($modelUser->id) && $modelUser->username === $username && Refill::model()->countRefill($txn_id, $modelUser->id) == 0) {
 
                     //checa se o usaurio ja fez pagamentos
                     if ($this->config['global']['paypal_new_user'] == 0) {
@@ -103,7 +89,6 @@ class PaypalController extends Controller
 
                             $mail = new Mail(null, $modelUser->id, null, $mail_content, $mail_subject);
                             $mail->send($this->config['global']['admin_email']);
-                            fclose($fp);
                             header("HTTP/1.1 200 OK");
                             exit;
                         } else {
@@ -212,35 +197,7 @@ class PaypalIPN
         }
 
         $raw_post_data  = file_get_contents('php://input');
-        $raw_post_array = explode('&', $raw_post_data);
-        $myPost         = array();
-        foreach ($raw_post_array as $keyval) {
-            $keyval = explode('=', $keyval);
-            if (count($keyval) == 2) {
-                // Since we do not want the plus in the datetime string to be encoded to a space, we manually encode it.
-                if ($keyval[0] === 'payment_date') {
-                    if (substr_count($keyval[1], '+') === 1) {
-                        $keyval[1] = str_replace('+', '%2B', $keyval[1]);
-                    }
-                }
-                $myPost[$keyval[0]] = urldecode($keyval[1]);
-            }
-        }
-
-        // Build the body of the verification post request, adding the _notify-validate command.
-        $req                     = 'cmd=_notify-validate';
-        $get_magic_quotes_exists = false;
-        if (function_exists('get_magic_quotes_gpc')) {
-            $get_magic_quotes_exists = true;
-        }
-        foreach ($myPost as $key => $value) {
-            if ($get_magic_quotes_exists == true && get_magic_quotes_gpc() == 1) {
-                $value = urlencode(stripslashes($value));
-            } else {
-                $value = urlencode($value);
-            }
-            $req .= "&$key=$value";
-        }
+        $req = 'cmd=_notify-validate&' . $raw_post_data;
 
         // Post the data back to PayPal, using curl. Throw exceptions if errors occur.
         $ch = curl_init($this->getPaypalUri());
