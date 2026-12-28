@@ -61,6 +61,11 @@ class Methodpay extends Model
     {
         $rules = [
             ['id, payment_method, country', 'required'],
+            // DECIMAL storage returns "0.00" or "1.00" even on status-only edits.
+            // Preserve fractional input so the integer validator still rejects it.
+            ['fee', 'filter', 'filter' => static function ($value) {
+                return is_string($value) ? preg_replace('/^([0-9]+)\.0+$/D', '$1', $value) : $value;
+            }],
             ['active, id_user, fee, SLIdProduto,min,max', 'numerical', 'integerOnly' => true],
             ['obs, client_id, client_secret', 'length', 'max' => 500],
             ['P2P_tax_amount', 'length', 'max' => 10],

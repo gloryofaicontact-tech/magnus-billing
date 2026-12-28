@@ -90,6 +90,13 @@ jobs:
             --data-urlencode "$csrf_name=$csrf_token" "$base/index.php/authentication/login" \
             -o "$RUNNER_TEMP/vox-login.json"
           jq -e '.success == "root"' "$RUNNER_TEMP/vox-login.json"
+          # Exercise the seeded PayPal form without enabling payments.
+          curl -fsS -b "$cookies" -H 'X-Requested-With: XMLHttpRequest' \
+            "$base/index.php/authentication/check" -o /dev/null
+          curl -fsS -b "$cookies" -H 'X-Requested-With: XMLHttpRequest' \
+            --data-urlencode 'rows={"id":4,"fee":"0.00","active":0}' \
+            --data-urlencode "$csrf_name=$csrf_token" "$base/index.php/methodpay/save" \
+            | jq -e '.success and .rows[0].payment_method == "Paypal"'
           curl -fsS -b "$cookies" -H 'X-Requested-With: XMLHttpRequest' \
             --data-urlencode 'pricing={"action":"list"}' --data-urlencode "$csrf_name=$csrf_token" \
             "$base/index.php/rate/pricing" | jq -e '(.rows | type) == "array"'
