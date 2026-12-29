@@ -33,6 +33,7 @@ async function pricing(params) {
     return result;
 }
 const list = () => pricing({action:'list'});
+assert(Array.isArray((await pricing({action:'daily',day:'2026-12-28'})).rows));
 const {plans, groups} = await list();
 const origin = '00' + randomInt(100000, 999999);
 const rule = {action:'save', id_plan:plans.find(p=>p.name==='Local demo').id,

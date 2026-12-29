@@ -36,6 +36,9 @@ class RateController extends Controller
             $input = json_decode(Yii::app()->request->getPost('pricing', ''), true);
             $db = Yii::app()->db;
             switch ($input['action'] ?? '') {
+                case 'daily':
+                    $result = CustomerCallDay::report($db->getPdoInstance(), $input['day'] ?? '');
+                    break;
                 case 'list':
                     $result = RateRuleEditor::listing($db->getPdoInstance(), $input['offset'] ?? 0);
                     break;

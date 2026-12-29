@@ -16,7 +16,7 @@
         return result;
     }
 
-    function openPricing() {
+    function openPricing(showDaily = false) {
         const modal = document.createElement('dialog');
         modal.className = 'mb-pricing';
         modal.innerHTML = `
@@ -34,13 +34,13 @@
         </style>
         <button style="float:right" type="button">Close</button>
         <h2>Tariff rules</h2>
-        <nav><button>Rules</button><button>New rule</button><button>Simulate call</button></nav>
+        <nav><button>Rules</button><button>New rule</button><button>Simulate call</button><button>Daily customer summary</button></nav>
         <aside role="alert"></aside><main></main>`;
         document.body.append(modal);
         modal.onclose = () => modal.remove();
         modal.querySelector('button').onclick = () => modal.close();
         const main = modal.querySelector('main'), error = modal.querySelector('aside');
-        const [list, create, simulate] = modal.querySelectorAll('nav button');
+        const [list, create, simulate, daily] = modal.querySelectorAll('nav button');
         let data, offset = 0;
         async function run(fn) {
             error.textContent = '';
@@ -52,6 +52,7 @@
         function load(start) {
             return run(async () => {
                 data = await request('list', {offset:start});
+                modal.querySelector('h2').textContent = 'Tariff rules';
                 offset = start;
                 create.disabled = false;
                 main.innerHTML = `<p>Longest prefix first, then originating, presented, any caller and base tariff. Higher priority wins within a match type.</p>
@@ -76,6 +77,7 @@
             });
         }
         function editor(row, preview = false) {
+            modal.querySelector('h2').textContent = preview ? 'Simulate call' : 'Tariff rules';
             error.textContent = '';
             main.innerHTML = '<p></p><form><section></section><button></button></form><output></output>';
             main.querySelector('p').textContent = preview
@@ -147,31 +149,77 @@
                 });
             };
         }
+        daily.onclick = () => {
+            modal.querySelector('h2').textContent = 'Daily customer summary';
+            main.innerHTML = `<p>America/Santiago · Current BP call records only. Times shown as minutes:seconds.
+                Each answered or failed record counts as one attempt.</p>
+                <form><label>Call date <input type="date" required></label><button>Show calls</button></form>
+                <div style="overflow:auto"><table><thead><tr><th>Customer</th><th>Attempts</th>
+                <th>Answered</th><th>ASR</th><th>Talk</th><th>Billed</th><th>Average talk</th>
+                <th>Longest</th><th>Revenue</th><th>Cost</th><th>Margin</th></tr></thead>
+                <tbody></tbody></table></div><p role="status"></p>`;
+            const input = main.querySelector('input');
+            input.value = new Intl.DateTimeFormat('sv-SE', {timeZone:'America/Santiago'}).format(new Date());
+            const duration = seconds => Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+            function refresh() {
+                run(async () => {
+                    const body = main.querySelector('tbody');
+                    body.replaceChildren();
+                    main.querySelector('[role=status]').textContent = '';
+                    const {rows} = await request('daily',{day:input.value});
+                    if (!rows.length) {
+                        main.querySelector('[role=status]').textContent = 'No BP call records for this date.';
+                        return;
+                    }
+                    const total = {username:'Total'};
+                    for (const key of ['attempts','answered','talk','billed','longest','sale','cost','margin']) {
+                        total[key] = rows.reduce((sum,r)=>key==='longest'?Math.max(sum,+r[key]):sum+Number(r[key]),0);
+                    }
+                    for (const r of [...rows,total]) {
+                        const tr = body.insertRow();
+                        if (r===total) tr.style.fontWeight = 'bold';
+                        const average = +r.answered ? duration(Math.round(r.talk/r.answered)) : '—';
+                        for (const value of [r.username || '#'+r.id_user,r.attempts,r.answered,
+                            (100*r.answered/r.attempts).toFixed(2)+'%',duration(r.talk),duration(r.billed),
+                            average,duration(r.longest),...[r.sale,r.cost,r.margin].map(v=>Number(v).toFixed(4))]) {
+                            tr.insertCell().textContent = value;
+                        }
+                    }
+                });
+            }
+            main.querySelector('form').onsubmit = e => { e.preventDefault(); refresh(); };
+            refresh();
+        };
         list.onclick = () => load(0);
         create.disabled = true;
         create.onclick = () => editor({});
         simulate.onclick = () => editor({},true);
         modal.showModal();
-        load(0);
+        if (showDaily === true) daily.onclick();
+        else load(0);
     }
 
     function install() {
         if (!window.Ext || !Ext.onReady || !Ext.ClassManager) return setTimeout(install,200);
         Ext.onReady(function () {
-            Ext.ClassManager.onCreated(function () {
-                const grid = Ext.ClassManager.get('MBilling.view.rate.List');
+            function attach(name, text, handler) {
+              Ext.ClassManager.onCreated(function () {
+                const grid = Ext.ClassManager.get(name);
                 const init = grid.prototype.initComponent;
                 Ext.override(grid, {
                     initComponent: function () {
                         init.apply(this, arguments);
                         if (App.user.isAdmin && Number(App.user.id) === 1) {
                             this.addDocked({xtype:'toolbar',dock:'top',items:[
-                                {text:'Tariff rules & simulator',handler:openPricing}
+                                {text,handler}
                             ]});
                         }
                     }
                 });
-            }, null, 'MBilling.view.rate.List');
+              }, null, name);
+            }
+            attach('MBilling.view.rate.List','Tariff rules & simulator',()=>openPricing());
+            attach('MBilling.view.callSummaryPerUser.List','Daily customer summary',()=>openPricing(true));
         });
     }
     install();

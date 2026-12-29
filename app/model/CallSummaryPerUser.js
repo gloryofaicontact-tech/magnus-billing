@@ -35,7 +35,7 @@ Ext.define('MBilling.model.CallSummaryPerUser', {
         type: 'int'
     }, {
         name: 'sessiontime',
-        type: 'int'
+        type: 'float'
     }, {
         name: 'sessionbill',
         type: 'float'

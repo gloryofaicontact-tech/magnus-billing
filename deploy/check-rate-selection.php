@@ -97,5 +97,25 @@ try {
     RateRuleEditor::save($db, array_merge($input, ['expires_at'=>'2020-01-01 00:00:00']));
     throw new RuntimeException('Invalid expiry accepted');
 } catch (InvalidArgumentException $expected) {}
+require_once __DIR__ . '/../protected/components/CustomerCallDay.php';
+$db->exec("SET time_zone='+00:00'");
+$db->exec("INSERT INTO pkg_cdr
+    (id_user,uniqueid,calledstation,src,starttime,real_sessiontime,sessiontime,sessionbill,buycost)
+    VALUES ($user,'101','07','fixture','2026-12-28 03:00:00',65,90,1.5,0.3),
+           ($user,'102','07','fixture','2026-12-29 02:59:59',45,60,1,0.1),
+           ($user,'103','07','fixture','2026-12-29 03:00:00',10,60,1,0.1)");
+$db->exec("INSERT INTO pkg_cdr_failed (id_user,uniqueid,calledstation,src,starttime)
+    VALUES ($user,'104','07','fixture','2026-12-28 17:00:00')");
+$day = array_column(CustomerCallDay::report($db, '2026-12-28')['rows'], null, 'id_user')[$user];
+foreach (['answered'=>2,'attempts'=>3,'talk'=>110,'billed'=>150,'longest'=>65,
+          'sale'=>2.5,'cost'=>0.4,'margin'=>2.1] as $field=>$expected) {
+    if ($day[$field] != $expected) {
+        throw new RuntimeException("Incorrect daily customer summary: $field");
+    }
+}
+try {
+    CustomerCallDay::report($db, '2026-02-31');
+    throw new RuntimeException('Invalid summary date accepted');
+} catch (InvalidArgumentException $expected) {}
 $db->rollBack();
 echo "Rate selection and billing checks passed\n";

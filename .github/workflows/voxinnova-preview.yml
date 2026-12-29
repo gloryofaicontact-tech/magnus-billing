@@ -104,6 +104,9 @@ jobs:
             --data-urlencode 'pricing={"action":"list"}' --data-urlencode "$csrf_name=$csrf_token" \
             "$base/index.php/rate/pricing" | jq -e '(.rows | type) == "array"'
           curl -fsS -b "$cookies" -H 'X-Requested-With: XMLHttpRequest' \
+            --data-urlencode 'pricing={"action":"daily","day":"2026-12-28"}' --data-urlencode "$csrf_name=$csrf_token" \
+            "$base/index.php/rate/pricing" | jq -e '(.rows | type) == "array"'
+          curl -fsS -b "$cookies" -H 'X-Requested-With: XMLHttpRequest' \
             "$base/index.php/authentication/check" -o "$RUNNER_TEMP/vox-session.json"
           jq -e '.success and (.menu | length > 0)' "$RUNNER_TEMP/vox-session.json"
           curl -fsS "$base/blue-triton.json" -o "$RUNNER_TEMP/vox-manifest.json"
