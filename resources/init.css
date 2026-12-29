@@ -3650,6 +3650,16 @@ div.ux-taskbar div.x-toolbar {
     font-weight: 650;
 }
 
+.voxinnova-header .voxinnova-credit {
+    padding: 0 10px !important;
+    border-radius: 8px;
+}
+
+.voxinnova-header .voxinnova-credit .x-btn-inner {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
 .voxinnova-header .voxinnova-account {
     border: 1px solid var(--vox-border);
     border-radius: 8px;

@@ -74,7 +74,9 @@ Ext.define('MBilling.view.main.Main', {
                     hidden: compact
                 }, '->', {
                     xtype: 'credit',
-                    width: '120px'
+                    cls: 'voxinnova-credit',
+                    height: 38,
+                    minWidth: compact ? 96 : 120
                 }, {
                     xtype: 'locale',
                     hidden: window.isTablets || window.isTable
