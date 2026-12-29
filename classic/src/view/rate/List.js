@@ -50,7 +50,7 @@ Ext.define('MBilling.view.rate.List', {
                 flex: window.isTablet ? 2 : 3,
                 hidden: window.isTablet
             }, {
-                header: t('Sell price'),
+                header: App.user.isAdmin ? 'Base / min' : t('Sell price'),
                 dataIndex: 'rateinitial',
                 renderer: Helper.Util.formatMoneyDecimal4,
                 flex: 2,
@@ -117,6 +117,22 @@ Ext.define('MBilling.view.rate.List', {
                 hideable: App.user.isAdmin,
                 hidden: true
             }]
+        if (App.user.isAdmin && App.user.hidden_prices != 1) {
+            var index = me.columns.findIndex( function (column) {
+                return column.dataIndex === 'rateinitial';
+            });
+            if (index >= 0) {
+                me.columns[index].renderer = function (value) { return Number(value).toFixed(6); };
+                me.columns.splice(index + 1, 0, {
+                    header: 'Markup (%)', dataIndex: 'idPlanmarkup_percent', sortable: false,
+                    width: 110, renderer: function (value) { return Ext.isEmpty(value) ? '-' : Number(value) + '%'; }
+                }, {
+                    header: 'Plan price / min', dataIndex: 'plan_price', sortable: false, minWidth: 135, flex: 2,
+                    tooltip: 'Base price including plan markup, before customer overrides, offers or fees',
+                    renderer: function (value) { return Ext.isEmpty(value) ? '-' : Number(value).toFixed(6); }
+                });
+            }
+        }
         me.callParent(arguments);
     }
 });

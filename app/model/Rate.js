@@ -62,7 +62,7 @@ Ext.define('MBilling.model.Rate', {
     }, {
         name: 'status',
         type: 'int'
-    }, 'idPrefixdestination', 'idPrefixprefix', 'idTrunkGroupname', 'idPlanname'],
+    }, 'idPrefixdestination', 'idPrefixprefix', 'idTrunkGroupname', 'idPlanname', {name:'idPlanmarkup_percent', persist:false}, {name:'plan_price', persist:false}],
     proxy: {
         type: 'uxproxy',
         module: 'rate'

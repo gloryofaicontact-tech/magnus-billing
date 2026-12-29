@@ -65,10 +65,27 @@ class RateController extends Controller
         }
     }
 
+    public function getAttributesModels($models, $itemsExtras = [])
+    {
+        $rows = parent::getAttributesModels($models, $itemsExtras);
+        if (Yii::app()->session['isAdmin']) {
+            require_once dirname(__DIR__, 2) . '/resources/asterisk/VoiceMarkup.php';
+            foreach ($rows as $key => $row) {
+                if (!isset($row['idPlanmarkup_percent'], $row['rateinitial'])) {
+                    continue;
+                }
+                $price = ['rateinitial' => $row['rateinitial'], 'markup_percent' => $row['idPlanmarkup_percent']];
+                VoiceMarkup::apply($price);
+                $rows[$key]['plan_price'] = $price['rateinitial'];
+            }
+        }
+        return $rows;
+    }
+
     public $attributeOrder = 't.id';
     public $extraValues    = [
         'idTrunkGroup' => 'name',
-        'idPlan'       => 'name',
+        'idPlan'       => 'name,markup_percent',
         'idPrefix'     => 'destination,prefix',
     ];
 
