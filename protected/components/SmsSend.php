@@ -73,7 +73,7 @@ class SmsSend
         }
 
         $searchTariff = new SearchTariff();
-        $callTrunk    = $searchTariff->find($destination, $modelUser->id_plan, $modelUser->id);
+        $callTrunk    = $searchTariff->find($destination, $modelUser->id_plan, $modelUser->id, null, false);
 
         if ($callTrunk == 0) {
             return [

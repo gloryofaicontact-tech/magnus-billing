@@ -55,6 +55,8 @@ class Plan extends Model
     {
         $rules = [
             ['name', 'required'],
+            ['markup_percent', 'default', 'value' => 0, 'on' => 'insert'],
+            ['markup_percent', 'match', 'pattern' => '/^(?:100(?:[.]0{1,4})?|[0-9]{1,2}(?:[.][0-9]{1,4})?)$/D', 'allowEmpty' => false],
             ['id_user, tariff_limit, play_audio,techprefix, lcrtype, signup, portabilidadeMobile, portabilidadeFixed', 'numerical', 'integerOnly' => true],
             ['name, ini_credit', 'length', 'max' => 50],
             ['techprefix', 'length', 'max' => 5],
@@ -74,7 +76,7 @@ class Plan extends Model
         ];
     }
 
-    public function searchTariff($id_plan, $destination)
+    public function searchTariff($id_plan, $destination, $voice = true)
     {
 
         $max_len_prefix = strlen($destination);
@@ -86,13 +88,18 @@ class Plan extends Model
 
         $prefixclause = substr($prefixclause, 0, -3) . ")";
 
-        $sql = "SELECT pkg_plan.id AS id_plan, pkg_prefix.prefix AS dialprefix,pkg_plan.name, pkg_rate.id_prefix, pkg_rate.id AS id_rate, minimal_time_charge,rateinitial, initblock, billingblock, connectcharge, disconnectcharge disconnectcharge,pkg_rate.additional_grace AS additional_grace, package_offer, id_trunk_group, pkg_trunk_group.type AS trunk_group_type
+        $sql = "SELECT pkg_plan.id AS id_plan, pkg_prefix.prefix AS dialprefix,pkg_plan.name, pkg_plan.markup_percent, pkg_rate.id_prefix, pkg_rate.id AS id_rate, minimal_time_charge,rateinitial, initblock, billingblock, connectcharge, disconnectcharge disconnectcharge,pkg_rate.additional_grace AS additional_grace, package_offer, id_trunk_group, pkg_trunk_group.type AS trunk_group_type
                 FROM pkg_plan
                 LEFT JOIN pkg_rate ON pkg_plan.id = pkg_rate.id_plan
                 LEFT JOIN pkg_prefix ON pkg_rate.id_prefix = pkg_prefix.id
                 LEFT JOIN pkg_trunk_group ON pkg_trunk_group.id = pkg_rate.id_trunk_group
                 WHERE pkg_plan.id=$id_plan AND pkg_rate.status = 1 AND $prefixclause
                 ORDER BY LENGTH( prefix ) DESC  LIMIT 1";
-        return [$sql, Yii::app()->db->createCommand($sql)->queryAll(), $prefixclause];
+        $rows = Yii::app()->db->createCommand($sql)->queryAll();
+        if ($voice && $rows) {
+            require_once __DIR__ . '/../../resources/asterisk/VoiceMarkup.php';
+            VoiceMarkup::apply($rows[0]);
+        }
+        return [$sql, $rows, $prefixclause];
     }
 }

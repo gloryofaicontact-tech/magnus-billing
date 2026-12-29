@@ -117,5 +117,29 @@ try {
     CustomerCallDay::report($db, '2026-02-31');
     throw new RuntimeException('Invalid summary date accepted');
 } catch (InvalidArgumentException $expected) {}
+foreach ([0, 5, 37, 50, 55, 80, 100, 12.3456] as $pct) {
+    $db->exec("UPDATE pkg_plan SET markup_percent=$pct WHERE id=$plan");
+    $check('0779',null,null,'2027-01-03','plan',round(4*(1+$pct/100),6));
+    $check('810','001',null,'2027-01-03','originating',round(1+$pct/100,6));
+    $check('076','001',null,'2027-01-03','user',0.6);
+}
+$db->exec("UPDATE pkg_plan SET markup_percent=50 WHERE id=$plan");
+$db->exec("UPDATE pkg_rate SET rateinitial=0.046, initblock=60, billingblock=60 WHERE id_plan=$plan");
+$c->tariffObj = $check('0779',null,null,'2027-01-03','plan',0.069);
+VoiceMarkup::apply($c->tariffObj[0]);
+$db->exec("UPDATE pkg_plan SET markup_percent=0 WHERE id=$plan");
+foreach ([60=>'0.069', 61=>'0.138'] as $seconds=>$expected) {
+    $c->calculateCost($m,$seconds,$db);
+    if ($c->lastcost != $expected) {
+        throw new RuntimeException('Unexpected marked-up call charge');
+    }
+}
+$m->config['global']['max_call_duration'] = 3600;
+$m->mode = 'normal';
+$m->credit = 0.10;
+$c->calculateTimeout($m,$db);
+if ($c->tariffObj[0]['timeout'] != 60) {
+    throw new RuntimeException('Credit limit did not use marked-up rate');
+}
 $db->rollBack();
 echo "Rate selection and billing checks passed\n";

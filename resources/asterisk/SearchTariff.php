@@ -37,7 +37,7 @@ class SearchTariff
         $MAGNUS->prefixclause = 'prefix IN (' . (implode(',', $prefixes) ?: 'NULL') . ')';
 
         $sql = "SELECT  pkg_plan.id AS id_plan, pkg_prefix.prefix AS dialprefix, " .
-            "pkg_plan.name, pkg_rate.id_prefix, pkg_rate.id AS id_rate, minimal_time_charge, " .
+            "pkg_plan.name, pkg_plan.markup_percent, pkg_rate.id_prefix, pkg_rate.id AS id_rate, minimal_time_charge, " .
             "rateinitial, initblock, billingblock, connectcharge, disconnectcharge disconnectcharge, " .
             "pkg_rate.additional_grace AS additional_grace, package_offer, id_trunk_group, pkg_trunk_group.type AS trunk_group_type " .
             "FROM pkg_plan " .
@@ -113,6 +113,9 @@ class SearchTariff
             include dirname(__FILE__) . '/AfterSearchTariff.php';
         }
 
+        // Resolve once before credit checks. User-specific prices are final.
+        require_once __DIR__ . '/VoiceMarkup.php';
+        VoiceMarkup::apply($result[0]);
         return $result;
     }
 }

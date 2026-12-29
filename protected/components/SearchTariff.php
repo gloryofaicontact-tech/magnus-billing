@@ -20,7 +20,7 @@
 class SearchTariff
 {
 
-    public function find($destination, $id_plan, $id_user, $agi = null)
+    public function find($destination, $id_plan, $id_user, $agi = null, $voice = true)
     {
 
         if (is_null($agi)) {
@@ -31,7 +31,7 @@ class SearchTariff
             include dirname(__FILE__) . '/beforeSearchTariff.php';
         }
 
-        $result = Plan::model()->searchTariff($id_plan, $destination);
+        $result = Plan::model()->searchTariff($id_plan, $destination, $voice);
         $agi->verbose($result[0], 25);
         $result = $result[1];
 

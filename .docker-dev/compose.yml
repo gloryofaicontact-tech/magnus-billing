@@ -13,6 +13,7 @@ services:
       - ../deploy/migrations/0002-callerid-groups.sql:/docker-entrypoint-initdb.d/03-callerid-groups.sql:ro
       - ../deploy/migrations/0003-outbound-callerid-group-numbers.sql:/docker-entrypoint-initdb.d/04-callerid-numbers.sql:ro
       - ../deploy/migrations/0005-tariff-rules.sql:/docker-entrypoint-initdb.d/05-tariff-rules.sql:ro
+      - ../deploy/migrations/0006-plan-markup.sql:/docker-entrypoint-initdb.d/06-plan-markup.sql:ro
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 5s

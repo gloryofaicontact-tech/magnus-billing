@@ -36,6 +36,9 @@ Ext.define('MBilling.view.plan.List', {
             dataIndex: 'name',
             flex: 4
         }, {
+            header: 'Markup (%)', dataIndex: 'markup_percent', width: 125,
+            hidden: !App.user.isAdmin, hideable: App.user.isAdmin
+        }, {
             header: t('Tech prefix'),
             dataIndex: 'techprefix',
             flex: 4,

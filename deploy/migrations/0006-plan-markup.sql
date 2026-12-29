@@ -1,0 +1,2 @@
+ALTER TABLE pkg_plan ADD COLUMN IF NOT EXISTS markup_percent DECIMAL(7,4)
+    NOT NULL DEFAULT 0 CHECK (markup_percent BETWEEN 0 AND 100);

@@ -340,6 +340,8 @@ class Magnus
             'priceSource' => $CalcAgi->tariffObj[0]['price_source'] ?? 'plan',
             'prefix' => $CalcAgi->tariffObj[0]['dialprefix'],
             'rateInitial' => $offer ? 0 : $CalcAgi->tariffObj[0]['rateinitial'],
+            'baseRate' => $CalcAgi->tariffObj[0]['base_rate'],
+            'markupPercent' => $CalcAgi->tariffObj[0]['applied_markup'],
             'nominalRate' => $CalcAgi->tariffObj[0]['rateinitial'],
             'connectCharge' => $offer ? 0 : $CalcAgi->tariffObj[0]['connectcharge'],
             'initBlock' => $offer ? $offer['initblock'] : $CalcAgi->tariffObj[0]['initblock'],

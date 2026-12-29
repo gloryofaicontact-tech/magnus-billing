@@ -25,6 +25,7 @@ const token = { [JSON.parse(init.match(/window.CSRF_TOKEN_NAME = (.*?);/)[1])]:
 const password = createHash('sha1').update(RATE_TEST_PASSWORD).digest('hex').toUpperCase();
 const login = await send('/authentication/login', {...token, user:'root', password});
 assert((await login.json()).success);
+await send('/authentication/check', token); // Populate dashboard module permissions.
 const path = '/rate/pricing';
 assert.equal((await send(path, {pricing:'{}'})).status, 400);
 async function pricing(params) {
@@ -52,6 +53,26 @@ try {
     const estimate = await preview();
     assert.equal(estimate.source,'originating');
     assert.equal(Number(estimate.estimated_charge),2.5);
+    const savePlan = async fields => (await send('/plan/save', {
+        ...token, rows:JSON.stringify({id:rule.id_plan, name:'Local demo', ...fields})
+    })).json();
+    try {
+        for (const markup_percent of [50, 37, 12.3456, 100, 0]) {
+            const saved = await savePlan({markup_percent});
+            assert(saved.success, JSON.stringify(saved));
+            assert((await savePlan({})).success);
+            const quote = await preview();
+            assert.equal(Number(quote.base_per_minute),2.5);
+            assert.equal(Number(quote.markup_percent),markup_percent);
+            assert.equal(Number(quote.estimated_charge),Number((2.5*(1+markup_percent/100)).toFixed(6)));
+        }
+        for (const markup_percent of [-1,101,'1.12345','invalid']) {
+            assert.equal((await savePlan({markup_percent})).success,false);
+        }
+    } finally {
+        const reset = await savePlan({markup_percent:0});
+        assert(reset.success, JSON.stringify(reset));
+    }
     assert.equal((await preview({utc:expiry})).result,'no_matching_rate');
     assert.equal((await preview({utc:rule.effective_from})).source,'originating');
     assert.equal((await preview({origin:origin.slice(2)})).result,'no_matching_rate');

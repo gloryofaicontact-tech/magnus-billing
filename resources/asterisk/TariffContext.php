@@ -22,7 +22,7 @@ final class TariffContext
     // The prefix clause is built by SearchTariff from PDO-quoted prefixes.
     public function bestRule(PDO $db, $plan, $prefixClause)
     {
-        $sql = "SELECT r.id_plan, p.prefix AS dialprefix, a.name, r.id_prefix,
+        $sql = "SELECT r.id_plan, p.prefix AS dialprefix, a.name, a.markup_percent, r.id_prefix,
                     NULL AS id_rate, r.id AS id_rule, r.caller_id_type AS price_source,
                     r.minimal_time_charge, r.rateinitial, r.initblock, r.billingblock,
                     r.connectcharge, r.disconnectcharge, r.additional_grace, r.package_offer,

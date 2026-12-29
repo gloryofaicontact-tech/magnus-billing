@@ -30,6 +30,8 @@ Ext.define('MBilling.model.Plan', {
         name: 'name',
         type: 'string'
     }, {
+        name: 'markup_percent', type: 'float', defaultValue: 0
+    }, {
         name: 'lcrtype',
         type: 'int'
     }, {

@@ -193,6 +193,9 @@ class PlanController extends Controller
             }
         }
 
+        if (!Yii::app()->session['isAdmin']) {
+            unset($arrPost['markup_percent']);
+        }
         return $arrPost;
     }
 }

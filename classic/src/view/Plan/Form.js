@@ -33,6 +33,10 @@ Ext.define('MBilling.view.plan.Form', {
             fieldLabel: t('Name'),
             maxLength: 100
         }, {
+            xtype: 'numberfield', name: 'markup_percent', fieldLabel: 'Voice markup (%)',
+            minValue: 0, maxValue: 100, decimalPrecision: 4, value: 0,
+            allowBlank: false, hidden: !App.user.isAdmin, disabled: !App.user.isAdmin
+        }, {
             xtype: 'noyescombo',
             name: 'signup',
             fieldLabel: t('Use on signup'),
