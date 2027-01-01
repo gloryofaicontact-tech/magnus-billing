@@ -67,8 +67,8 @@ class TrunkGroupController extends Controller
         }
         foreach ($members as $i => $member) {
             $member->weight = $this->shares === null ? max(1, (int)($weights[$i] ?? 1))
-                : ($this->shares[$member->id_trunk] ?? 0);
-            if (!$member->weight || !$member->save()) {
+                : ($this->shares[$member->id_trunk] ?? null);
+            if ($member->weight === null || !$member->save()) {
                 $this->success = false;
                 if ($this->routeTransaction) {
                     $this->routeTransaction->rollback();
@@ -136,7 +136,7 @@ class TrunkGroupController extends Controller
         if ((int)$type === PercentageRoute::TYPE) {
             $this->shares = PercentageRoute::shares($values['id_trunk'] ?? [], $values['weight'] ?? null);
             if (!$this->shares) {
-                $this->rejectRoute('Select unique trunks and enter one positive whole percentage per trunk totaling 100%.');
+                $this->rejectRoute('Select unique trunks and enter one whole percentage (0 to 100) per trunk totaling 100%.');
             }
         }
         if ((int)$type === 5 || (int)($previous->type ?? 0) === 5) {

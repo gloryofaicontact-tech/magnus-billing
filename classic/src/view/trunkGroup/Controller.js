@@ -22,42 +22,85 @@ Ext.define('MBilling.view.trunkGroup.Controller', {
     extend: 'Ext.ux.app.ViewController',
     alias: 'controller.trunkgroup',
     init: function() {
-        this.control({
-            '[name=type]': {change: this.refreshRoute},
-            '[name=id_trunk]': {change: this.refreshRoute},
-            '[name=weight]': {change: this.refreshRoute}
-        });
+        this.control({'combobox[name=type]': {change: this.changeType}});
         this.callParent(arguments);
     },
-    refreshRoute: function() {
-        var panel = this.formPanel;
-        if (!panel || panel.destroyed) return;
-        var form = panel.getForm(), type = form.findField('type').getValue(),
-            weight = form.findField('weight'), trunks = form.findField('id_trunk'),
-            preview = panel.down('#routePreview'), percentage = type == 5;
-        weight.setVisible(percentage || type == 4);
-        weight.setFieldLabel(percentage ? 'Traffic (%)' : t('Weight'));
-        preview.setVisible(percentage);
+
+    changeType: function(combo, type, oldType) {
+        if (this.loadingRoute || !this.formPanel) return;
+        var panel = this.formPanel, form = panel.getForm();
+        if (oldType == 5) {
+            var data = panel.updateAllocation();
+            form.findField('id_trunk').setValue(data.ids);
+            form.findField('weight').setValue(data.weights.join(','));
+        }
+        this.showRoute();
+    },
+
+    showRoute: function(record) {
+        var panel = this.formPanel, form = panel.getForm(),
+            type = form.findField('type').getValue(), percentage = type == 5,
+            rows = panel.down('#routeRows'), ids, weights, i;
+        panel.down('#standardTrunks').setVisible(!percentage);
+        panel.down('#percentageEditor').setVisible(percentage);
+        form.findField('weight').setVisible(type == 4);
+        panel.buildingRows = true;
+        rows.removeAll(true);
+        panel.buildingRows = false;
         if (!percentage) return;
-        var parts = String(weight.getValue() || '').split(','),
-            total = parts.reduce(function(sum, part) { return sum + (Number(part) || 0); }, 0),
-            lines = (trunks.getValue() || []).map(function(id, index) {
-                var record = trunks.getStore().getById(id),
-                    name = record ? record.get('trunkcode') : 'Trunk #' + id;
-                return Ext.String.htmlEncode(String(name)) + ': ' +
-                    Ext.String.htmlEncode(parts[index] || '?') + '%';
-            });
-        weight.validate();
-        preview.setValue('Enter shares in trunk order, e.g. 30,40,30.<br>' +
-            lines.concat(['<b>Total: ' + total + '% / 100%</b>']).join('<br>'));
+        ids = (record ? record.get('id_trunk') : form.findField('id_trunk').getValue()) || [];
+        weights = String((record ? record.get('weight') : form.findField('weight').getValue()) || '').split(',');
+        Ext.suspendLayouts();
+        try {
+            for (i = 0; i < Math.max(4, ids.length); i++) {
+                panel.addRoute(ids[i], ids[i] ? weights[i] : '');
+            }
+        } finally {
+            Ext.resumeLayouts(true);
+        }
     },
+
     onEdit: function() {
-        this.formPanel.reset();
-        this.callParent(arguments);
-        this.refreshRoute();
+        this.loadingRoute = true;
+        try {
+            this.formPanel.reset();
+            this.callParent(arguments);
+        } finally {
+            this.loadingRoute = false;
+        }
+        this.showRoute(this.list.getSelectionModel().getSelection()[0]);
     },
+
     onNew: function() {
-        this.callParent(arguments);
-        this.refreshRoute();
+        this.loadingRoute = true;
+        try {
+            this.callParent(arguments);
+        } finally {
+            this.loadingRoute = false;
+        }
+        this.showRoute();
+    },
+
+    onSave: function() {
+        var panel = this.formPanel, form = panel.getForm(), data, tag;
+        if (form.findField('type').getValue() == 5 && !panel.isUpdateLot) {
+            data = panel.updateAllocation();
+            if (data.error) {
+                Ext.ux.Alert.alert(this.titleWarning, data.error, 'warning');
+                return;
+            }
+            tag = form.findField('id_trunk');
+            tag.setValue(data.ids);
+            form.findField('weight').setValue(data.weights.join(','));
+            // Keep the submitted ID order paired with the visible rows even
+            // while the original tag picker is still loading its own store.
+            panel.routeIds = data.ids;
+            try {
+                return this.callParent(arguments);
+            } finally {
+                delete panel.routeIds;
+            }
+        }
+        return this.callParent(arguments);
     }
 });
