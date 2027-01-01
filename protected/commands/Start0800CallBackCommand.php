@@ -107,17 +107,24 @@ class Start0800CallBackCommand extends ConsoleCommand
                     continue;
                 }
 
-                if ($searchTariff[0]['trunk_group_type'] == 1) {
-                    $order = 'id ASC';
-                } else if ($searchTariff[0]['trunk_group_type'] == 2) {
-                    $order = 'RAND()';
-                }
+                if ($searchTariff[0]['trunk_group_type'] == 5) {
+                    require_once __DIR__ . '/../../resources/asterisk/PercentageRoute.php';
+                    $sql = PercentageRoute::sql($searchTariff[0]['id_trunk_group']);
+                    $modelTrunkGroupTrunk = TrunkGroupTrunk::model()->findBySql($sql);
+                    if (!$modelTrunkGroupTrunk) { continue; }
+                } else {
+                    if ($searchTariff[0]['trunk_group_type'] == 1) {
+                        $order = 'id ASC';
+                    } else if ($searchTariff[0]['trunk_group_type'] == 2) {
+                        $order = 'RAND()';
+                    }
 
-                $modelTrunkGroupTrunk = TrunkGroupTrunk::model()->find([
-                    'condition' => 'id_trunk_group = :key',
-                    'params'    => [':key' => $searchTariff[0]['id_trunk_group']],
-                    'order'     => $order,
-                ]);
+                    $modelTrunkGroupTrunk = TrunkGroupTrunk::model()->find([
+                        'condition' => 'id_trunk_group = :key',
+                        'params'    => [':key' => $searchTariff[0]['id_trunk_group']],
+                        'order'     => $order,
+                    ]);
+                }
 
                 if (substr("$destination", 0, 4) == 1111) {
                     $destination = str_replace(substr($destination, 0, 7), "", $destination);

@@ -357,7 +357,10 @@ class MassiveCall
                             $modelRate = $agi->query($sql)->fetch(PDO::FETCH_OBJ);
                             $agi->verbose($sql, 1);
 
-                            if ($modelRate->trunk_group_type == 1) {
+                            if ($modelRate->trunk_group_type == 5) {
+                                require_once __DIR__ . '/PercentageRoute.php';
+                                $sql = PercentageRoute::sql($modelRate->id_trunk_group);
+                            } else if ($modelRate->trunk_group_type == 1) {
                                 $sql = "SELECT * FROM pkg_trunk_group_trunk WHERE id_trunk_group = " . $modelRate->id_trunk_group . " ORDER BY id ASC";
                             } else if ($modelRate->trunk_group_type == 2) {
                                 $sql = "SELECT * FROM pkg_trunk_group_trunk WHERE id_trunk_group = " . $modelRate->id_trunk_group . " ORDER BY RAND() ";

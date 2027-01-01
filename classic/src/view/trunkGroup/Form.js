@@ -21,7 +21,7 @@
 Ext.define('MBilling.view.trunkGroup.Form', {
     extend: 'Ext.ux.form.Panel',
     alias: 'widget.trunkgroupform',
-    fieldsHideUpdateLot: ['name', 'id_trunk'],
+    fieldsHideUpdateLot: ['name', 'id_trunk', 'type', 'weight'],
     initComponent: function() {
         var me = this;
         me.items = [{
@@ -39,16 +39,33 @@ Ext.define('MBilling.view.trunkGroup.Form', {
                 [1, t('Order')],
                 [2, t('Random')],
                 [3, t('LCR')],
+                [5, 'Percentage'],
                 [4, t('Weight')]
             ] : [
                 [1, t('Order')],
                 [2, t('Random')],
-                [3, t('LCR')]
+                [3, t('LCR')],
+                [5, 'Percentage']
             ]
         }, {
             name: 'weight',
+            validator: function(value) {
+                var form = this.up('form'), ids, parts;
+                if (!form || form.down('[name=type]').getValue() != 5) return true;
+                ids = form.down('[name=id_trunk]').getValue() || [];
+                parts = String(value || '').split(',');
+                return (ids.length && parts.length === ids.length &&
+                    parts.every(function(p) { return /^(?:[1-9][0-9]?|100)$/.test(p); }) &&
+                    parts.reduce(function(sum, p) { return sum + Number(p); }, 0) === 100)
+                    ? true : 'Enter a whole percentage for each trunk, totaling 100%.';
+            },
             fieldLabel: t('Weight'),
             allowBlank: true,
+            hidden: true
+        }, {
+            xtype: 'displayfield',
+            itemId: 'routePreview',
+            submitValue: false,
             hidden: true
         }, {
             xtype: 'fieldset',

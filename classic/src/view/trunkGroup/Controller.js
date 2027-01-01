@@ -22,35 +22,42 @@ Ext.define('MBilling.view.trunkGroup.Controller', {
     extend: 'Ext.ux.app.ViewController',
     alias: 'controller.trunkgroup',
     init: function() {
-        var me = this;
-        me.control({
-            'combobox[name=type]': {
-                select: me.onSelectType
-            }
+        this.control({
+            '[name=type]': {change: this.refreshRoute},
+            '[name=id_trunk]': {change: this.refreshRoute},
+            '[name=weight]': {change: this.refreshRoute}
         });
-        me.callParent(arguments);
+        this.callParent(arguments);
     },
-    onSelectType: function(combo, records) {
-        this.showFieldsRelated(records.getData().showFields);
-    },
-    showFieldsRelated: function(showFields) {
-        var me = this,
-            fieldType = me.formPanel.getForm().findField('type'),
-            fieldWeight = me.formPanel.getForm().findField('weight');
-        me.formPanel.getForm().findField('weight').setVisible(fieldType.getValue() == 4);
+    refreshRoute: function() {
+        var panel = this.formPanel;
+        if (!panel || panel.destroyed) return;
+        var form = panel.getForm(), type = form.findField('type').getValue(),
+            weight = form.findField('weight'), trunks = form.findField('id_trunk'),
+            preview = panel.down('#routePreview'), percentage = type == 5;
+        weight.setVisible(percentage || type == 4);
+        weight.setFieldLabel(percentage ? 'Traffic (%)' : t('Weight'));
+        preview.setVisible(percentage);
+        if (!percentage) return;
+        var parts = String(weight.getValue() || '').split(','),
+            total = parts.reduce(function(sum, part) { return sum + (Number(part) || 0); }, 0),
+            lines = (trunks.getValue() || []).map(function(id, index) {
+                var record = trunks.getStore().getById(id),
+                    name = record ? record.get('trunkcode') : 'Trunk #' + id;
+                return Ext.String.htmlEncode(String(name)) + ': ' +
+                    Ext.String.htmlEncode(parts[index] || '?') + '%';
+            });
+        weight.validate();
+        preview.setValue('Enter shares in trunk order, e.g. 30,40,30.<br>' +
+            lines.concat(['<b>Total: ' + total + '% / 100%</b>']).join('<br>'));
     },
     onEdit: function() {
-        var me = this;
-        me.formPanel.reset();
-        me.callParent(arguments);
-        fieldType = me.formPanel.getForm().findField('type')
-        console.log(fieldType.getValue());
-        me.formPanel.getForm().findField('weight').setVisible(fieldType.getValue() == 4);
+        this.formPanel.reset();
+        this.callParent(arguments);
+        this.refreshRoute();
     },
     onNew: function() {
-        var me = this,
-            fieldType = me.formPanel.getForm().findField('type');
-        me.formPanel.getForm().findField('weight').setVisible(false);
-        me.callParent(arguments);
+        this.callParent(arguments);
+        this.refreshRoute();
     }
 });

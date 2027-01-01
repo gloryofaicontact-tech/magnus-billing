@@ -37,6 +37,7 @@ class BaseController extends CController
     public $nameFkRelated;
     public $nameOtherFkRelated;
     public $extraFieldsRelated = [];
+    public $relatedRecordOrder = '';
     public $titleReport;
     public $subTitleReport;
     public $addAuthorizedNoSession;
@@ -1567,6 +1568,7 @@ class BaseController extends CController
                 } else {
                     $resultSubRecords = $this->abstractModelRelated->findAll([
                         'select'    => $this->nameOtherFkRelated,
+                        'order'     => $this->relatedRecordOrder,
                         'condition' => $this->nameFkRelated . ' = ' . $attributes[$key][$namePk],
                     ]);
 

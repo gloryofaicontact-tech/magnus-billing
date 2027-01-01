@@ -38,19 +38,49 @@ class TrunkGroupController extends Controller
         parent::init();
     }
 
+    public $relatedRecordOrder = 't.id ASC';
+    private $shares;
+    private $routeTransaction;
+
+    private function rejectRoute($reason)
+    {
+        echo json_encode(['success' => false, 'rows' => [], 'errors' => $reason, 'msg' => $reason]);
+        exit;
+    }
+
     public function afterSave($model, $values)
     {
-
-        $weight = explode(',', $model->weight);
-
-        $modelTrunkGroupTrunk = TrunkGroupTrunk::model()->findAll('id_trunk_group = :key', [':key' => $model->id]);
-
-        for ($i = 0; $i < count($modelTrunkGroupTrunk); $i++) {
-
-            $modelTrunkGroupTrunk[$i]->weight = isset($weight[$i]) && $weight[$i] > 0 ? intval($weight[$i]) : '1';
-            $modelTrunkGroupTrunk[$i]->save();
+        if (!$this->success) {
+            if ($this->routeTransaction) {
+                $this->routeTransaction->rollback();
+            }
+            return;
+        }
+        $members = TrunkGroupTrunk::model()->findAll([
+            'condition' => 'id_trunk_group = :key', 'params' => [':key' => $model->id], 'order' => 't.id ASC',
+        ]);
+        $weights = explode(',', (string)$model->weight);
+        if ($this->shares !== null && (count($members) !== count($this->shares)
+            || (int)$model->type !== 5 || $model->weight !== implode(',', $this->shares))) {
+            $this->routeTransaction->rollback();
+            $this->rejectRoute('Could not save the complete percentage route.');
+        }
+        foreach ($members as $i => $member) {
+            $member->weight = $this->shares === null ? max(1, (int)($weights[$i] ?? 1))
+                : ($this->shares[$member->id_trunk] ?? 0);
+            if (!$member->weight || !$member->save()) {
+                $this->success = false;
+                if ($this->routeTransaction) {
+                    $this->routeTransaction->rollback();
+                }
+                $this->rejectRoute('Could not save trunk weights.');
+            }
+        }
+        if ($this->routeTransaction) {
+            $this->routeTransaction->commit();
         }
     }
+
     public function saveUpdateAll($ids, $values, $module, $namePk, $subRecords)
     {
         if (Yii::app()->session['isClient']) {
@@ -64,6 +94,12 @@ class TrunkGroupController extends Controller
 
         $values = $this->getAttributesRequest();
 
+        $groups = new CDbCriteria();
+        $groups->addInCondition('id', $ids);
+        $groups->addCondition('type=5');
+        if ((int)($values['type'] ?? 0) === 5 || TrunkGroup::model()->exists($groups)) {
+            $this->rejectRoute('Edit percentage groups individually.');
+        }
         $criteria = new CDbCriteria();
         $criteria->addInCondition($this->nameFkRelated, $ids);
         $this->success = $this->abstractModelRelated->deleteAll($criteria);
@@ -90,7 +126,23 @@ class TrunkGroupController extends Controller
     public function beforeSave($values)
     {
 
-        if (count($values['id_trunk']) > 17) {
+        require_once __DIR__ . '/../../resources/asterisk/PercentageRoute.php';
+        $previous = empty($values['id']) ? null : TrunkGroup::model()->findByPk((int)$values['id']);
+        $type = $values['type'] ?? ($previous->type ?? 1);
+        if (!in_array((string)$type, ['1','2','3','4','5'], true)) {
+            $this->rejectRoute('Invalid routing type.');
+        }
+        $this->shares = null;
+        if ((int)$type === PercentageRoute::TYPE) {
+            $this->shares = PercentageRoute::shares($values['id_trunk'] ?? [], $values['weight'] ?? null);
+            if (!$this->shares) {
+                $this->rejectRoute('Select unique trunks and enter one positive whole percentage per trunk totaling 100%.');
+            }
+        }
+        if ((int)$type === 5 || (int)($previous->type ?? 0) === 5) {
+            $this->routeTransaction = Yii::app()->db->beginTransaction();
+        }
+        if (count($values['id_trunk'] ?? []) > 17) {
             echo json_encode([
                 'success' => false,
                 'rows'    => [],

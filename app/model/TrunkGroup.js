@@ -32,7 +32,7 @@ Ext.define('MBilling.model.TrunkGroup', {
     }, {
         name: 'description',
         type: 'string'
-    }, 'subRecords', 'id_trunk'],
+    }, 'weight', 'subRecords', 'id_trunk'],
     proxy: {
         type: 'uxproxy',
         module: 'trunkGroup'

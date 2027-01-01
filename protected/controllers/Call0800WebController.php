@@ -249,7 +249,10 @@ class Call0800WebController extends Controller
                     exit;
                 }
 
-                if ($callTrunk[0]['trunk_group_type'] == 1) {
+                if ($callTrunk[0]['trunk_group_type'] == 5) {
+                    require_once __DIR__ . '/../../resources/asterisk/PercentageRoute.php';
+                    $sql = PercentageRoute::sql($callTrunk[0]['id_trunk_group']);
+                } else if ($callTrunk[0]['trunk_group_type'] == 1) {
                     $sql = "SELECT * FROM pkg_trunk_group_trunk WHERE id_trunk_group = " . $callTrunk[0]['id_trunk_group'] . " ORDER BY id ASC";
                 } else if ($callTrunk[0]['trunk_group_type'] == 2) {
                     $sql = "SELECT * FROM pkg_trunk_group_trunk WHERE id_trunk_group = " . $callTrunk[0]['id_trunk_group'] . " ORDER BY RAND() ";
@@ -258,6 +261,7 @@ class Call0800WebController extends Controller
                 }
                 $modelTrunkGroupTrunk = TrunkGroupTrunk::model()->findBySql($sql);
 
+                if (!$modelTrunkGroupTrunk) { return; }
                 foreach ($modelTrunkGroupTrunk as $key => $trunk) {
                     $modelTrunk = Trunk::model()->findByPk((int) $modelTrunkGroupTrunk->id_trunk);
                     if ($modelTrunk->status == 0) {

@@ -605,7 +605,10 @@ class CalcAgi
             $agi->verbose(print_r($modelTrunks, true), 25);
         } else {
 
-            if ($this->tariffObj[0]['trunk_group_type'] == 1) {
+            if ($this->tariffObj[0]['trunk_group_type'] == 5) {
+                require_once __DIR__ . '/PercentageRoute.php';
+                $sql = PercentageRoute::sql($this->tariffObj[0]['id_trunk_group']);
+            } else if ($this->tariffObj[0]['trunk_group_type'] == 1) {
                 $sql = "SELECT * FROM pkg_trunk_group_trunk WHERE id_trunk_group = " . $this->tariffObj[0]['id_trunk_group'] . " ORDER BY id ASC";
             } else if ($this->tariffObj[0]['trunk_group_type'] == 2) {
                 $sql = "SELECT * FROM pkg_trunk_group_trunk WHERE id_trunk_group = " . $this->tariffObj[0]['id_trunk_group'] . " ORDER BY RAND() ";

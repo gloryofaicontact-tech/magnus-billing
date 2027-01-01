@@ -36,6 +36,20 @@ Ext.define('MBilling.view.trunkGroup.List', {
             dataIndex: 'name',
             flex: 4
         }, {
+            header: t('Type'),
+            dataIndex: 'type',
+            flex: 3,
+            renderer: function(value) {
+                return ['', t('Order'), t('Random'), t('LCR'), t('Weight'), 'Percentage'][value] || '';
+            }
+        }, {
+            header: 'Traffic (%)',
+            dataIndex: 'weight',
+            flex: 3,
+            renderer: function(value, meta, record) {
+                return record.get('type') == 5 ? Ext.String.htmlEncode(value || '') : '';
+            }
+        }, {
             header: t('Description'),
             dataIndex: 'description',
             flex: 5,
